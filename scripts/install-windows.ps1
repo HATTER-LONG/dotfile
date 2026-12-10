@@ -33,17 +33,26 @@ $packages = [ordered]@{
 
 if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'X86') { $packages.Remove('zellij') }
 
-$statusDir = Join-Path $dest 'zellij'
-$statusPlugin = Join-Path $statusDir 'zjstatus-0.25.0.wasm'
-$statusHash = '282ceab219e56e1908c9fac33907241fe6c3e1ef7d85faab3e5f438cef87b8fe'
+$pluginDir = Join-Path $dest 'zellij'
+$plugins = @{}
+$updateLayout = $false
 if ($packages.Contains('zellij')) {
-    foreach ($name in 'layout.kdl','dev-tab.kdl') {
-        $files["windows/zellij/$name"] = Join-Path $statusDir $name
+    $plugins = Import-PowerShellDataFile -LiteralPath (Join-Path $repo 'windows/zellij/plugins.psd1')
+    $files['windows/zellij/dev-tab.kdl'] = Join-Path $pluginDir 'dev-tab.kdl'
+    $layoutPath = Join-Path $pluginDir 'layout.kdl'
+    $layout = [IO.File]::ReadAllText((Join-Path $repo 'windows/zellij/layout.kdl'))
+    # Already-open shells can read this layout without knowing which plugins it uses.
+    foreach ($key in $plugins.Keys) {
+        $url = 'file:' + (Join-Path $pluginDir $plugins[$key].File).Replace('\','/')
+        $layout = $layout.Replace("__${key}__", (ConvertTo-Json -Compress $url))
     }
+    if ($layout -cmatch '__[a-z]+__') { throw "Unknown Zellij plugin placeholder: $($Matches[0])" }
+    $updateLayout = !(Test-Path -LiteralPath $layoutPath) -or [IO.File]::ReadAllText($layoutPath) -cne $layout
 }
 
-function Test-StatusPlugin {
-    (Test-Path -LiteralPath $statusPlugin -PathType Leaf) -and (Get-FileHash -LiteralPath $statusPlugin).Hash -eq $statusHash
+function Test-ZellijPlugin($plugin) {
+    $path = Join-Path $pluginDir $plugin.File
+    (Test-Path -LiteralPath $path -PathType Leaf) -and (Get-FileHash -LiteralPath $path).Hash -eq $plugin.SHA256
 }
 
 function Get-ToolPath($name) {
@@ -118,7 +127,12 @@ if ($Check) {
             $missing += $file.Value
         }
     }
-    if ($packages.Contains('zellij') -and !(Test-StatusPlugin)) { $missing += 'zjstatus' }
+    if ($updateLayout) {
+        $missing += $layoutPath
+    }
+    foreach ($plugin in $plugins.Values) {
+        if (!(Test-ZellijPlugin $plugin)) { $missing += $plugin.File }
+    }
     if (!(Test-ProfileLoader)) { $missing += 'PowerShell profile loader' }
     if ($missing) { throw "Run install-windows.ps1 to install or update: $($missing -join ', ')" }
     'Tools and profile are ready.'
@@ -139,13 +153,14 @@ foreach ($package in $packages.GetEnumerator()) {
     if (!(Get-ToolPath $package.Key)) { throw "$($package.Value): WinGet exit $result, $($package.Key).exe not found on PATH." }
 }
 
-if ($packages.Contains('zellij') -and !(Test-StatusPlugin)) {
-    [void][IO.Directory]::CreateDirectory($statusDir)
-    $download = Join-Path $statusDir ([guid]::NewGuid().ToString() + '.tmp')
+foreach ($plugin in $plugins.Values) {
+    if (Test-ZellijPlugin $plugin) { continue }
+    [void][IO.Directory]::CreateDirectory($pluginDir)
+    $download = Join-Path $pluginDir ([guid]::NewGuid().ToString() + '.tmp')
     try {
-        Invoke-WebRequest 'https://github.com/dj95/zjstatus/releases/download/v0.25.0/zjstatus.wasm' -OutFile $download
-        if ((Get-FileHash -LiteralPath $download).Hash -ne $statusHash) { throw 'SHA256 mismatch for zjstatus.' }
-        [IO.File]::Move($download, $statusPlugin, $true)
+        Invoke-WebRequest -Uri $plugin.Url -OutFile $download
+        if ((Get-FileHash -LiteralPath $download).Hash -ne $plugin.SHA256) { throw "SHA256 mismatch for $($plugin.File)." }
+        [IO.File]::Move($download, (Join-Path $pluginDir $plugin.File), $true)
     } finally {
         if (Test-Path -LiteralPath $download) { Remove-Item -LiteralPath $download }
     }
@@ -157,6 +172,15 @@ foreach ($file in $files.GetEnumerator()) {
     if (!(Test-Path -LiteralPath $target) -or (Get-FileHash -LiteralPath $source).Hash -ne (Get-FileHash -LiteralPath $target).Hash) {
         [void][IO.Directory]::CreateDirectory((Split-Path $target))
         Copy-Item -LiteralPath $source -Destination $target
+    }
+}
+if ($updateLayout) {
+    $stagedLayout = Join-Path $pluginDir ([guid]::NewGuid().ToString() + '.tmp')
+    try {
+        [IO.File]::WriteAllText($stagedLayout, $layout)
+        [IO.File]::Move($stagedLayout, $layoutPath, $true)
+    } finally {
+        if (Test-Path -LiteralPath $stagedLayout) { Remove-Item -LiteralPath $stagedLayout }
     }
 }
 if (!(Test-ProfileLoader)) {

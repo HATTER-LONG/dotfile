@@ -44,6 +44,6 @@ zsh -l
 | Git 和终端会话 | `gst` 看 Git 状态，`gd` 看差异，`lz` 打开 lazygit，`ze` 启动 Zellij。 |
 | Vim 和剪贴板 | `v 文件` 使用仓库的 Vim 配置，`yy` 复制一行，选中文字按 `y`。SSH 到 Linux 时，复制到本机需要客户端允许 OSC 52。 |
 
-**Windows 上的 Zellij**　在项目目录输入 `ze`，底部一行显示模式和目录名。输入 `ze dev`，同一个标签页左边开 Vim，右边开 PowerShell。已经在 Zellij 里时，这两个命令会在当前会话新开一个标签。
+**Windows 上的 Zellij**　在项目目录输入 `ze`，底栏左侧显示模式和标签，右侧显示当前 Zellij 会话名。输入 `ze dev`，同一个标签页左边开 Vim，右边开 PowerShell。已经在 Zellij 里时，这两个命令会在当前会话新开一个标签。
 
-`Ctrl+G` 在绿色 `NORMAL` 和紫色 `LOCKED` 之间切换。平时用 Normal 操作窗格，需要把快捷键交给 Vim 时切到 Locked。在 PowerShell 输入 `lz` 打开 lazygit 浮窗，按 `q` 回到原来的分屏。
+`Ctrl+G` 在绿色 `NORMAL` 和紫色 `LOCKED` 之间切换。Normal 下按 `Ctrl+Y` 搜快捷键，按 `Ctrl+F` 搜当前会话的标签，输入标签名后按 `Enter` 跳转。`Esc` 关闭浮窗。在已有会话里更新配置后，新开一个 Windows Terminal 标签并运行 `ze`，就能用新快捷键。需要把快捷键交给 Vim 时切到 Locked。在 PowerShell 输入 `lz` 打开 lazygit 浮窗，按 `q` 回到原来的分屏。

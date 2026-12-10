@@ -103,10 +103,8 @@ if (Get-Command zellij.exe -ErrorAction SilentlyContinue) {
                 $tab = Get-Content -Raw -LiteralPath (Join-Path $layoutDir 'dev-tab.kdl')
                 $tabName += ' · dev'
             }
-            $plugin = 'file:' + (Join-Path $layoutDir 'zjstatus-0.25.0.wasm').Replace('\','/')
             $vimrc = (Join-Path $PSScriptRoot 'vimrc').Replace('\','/')
             $layout = $layout.Replace('// INITIAL_TAB', $tab.TrimEnd()).
-                Replace('__STATUS_PLUGIN__', (ConvertTo-Json -Compress $plugin)).
                 Replace('__VIMRC__', (ConvertTo-Json -Compress $vimrc)).
                 Replace('__TAB_NAME__', (ConvertTo-Json -Compress $tabName))
             if ($env:ZELLIJ) {

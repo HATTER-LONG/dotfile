@@ -1,7 +1,6 @@
 #!/bin/sh
 # Install system packages only. Run chezmoi separately as the target user.
 set -eu
-export LC_ALL=C
 
 mode=${1:---check}
 case "$mode:$#" in
@@ -42,6 +41,7 @@ if [ "$(id -u)" != 0 ]; then
     echo "System packages need an administrator. Ask root to run this script with --install, or use sudo if authorized. Apply dotfiles as your normal user." >&2
     exit 1
 fi
+export LC_ALL=C
 if [ ! -r /etc/os-release ]; then
     echo "Cannot identify this Linux distribution. Install zsh with your system package manager." >&2
     exit 1

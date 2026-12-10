@@ -30,7 +30,9 @@ alias ...='cd ../..'
 alias g='git'
 alias c='clear'
 if (( $+commands[nvim] )); then alias v=nvim; elif (( $+commands[vim] )); then alias v=vim; fi
-(( $+commands[zellij] )) && alias ze=zellij
+if (( $+commands[zellij] )); then
+  ze() { SHELL=${commands[zsh]} command zellij "$@"; }
+fi
 
 mkd() {
   if (( $# != 1 )); then print -u2 'usage: mkd DIRECTORY'; return 2; fi
@@ -64,8 +66,6 @@ else
   if [[ -z ${NO_COLOR:-} && $TERM != dumb ]]; then
     if command ls --color=auto -d . >/dev/null 2>&1; then
       alias ls='ls --color=auto'
-    elif [[ $OSTYPE == darwin* || $OSTYPE == *bsd* ]]; then
-      alias ls='ls -G'
     fi
   fi
   alias l='ls -l'
@@ -138,9 +138,25 @@ if (( ${+widgets[autosuggest-accept]} )); then
 fi
 
 if (( $+commands[starship] )) && [[ $TERM != dumb ]]; then
+  # Zsh truncates by display columns, including wide characters in a directory name.
+  _prompt_path() {
+    local -i width=$(( COLUMNS / 2 ))
+    (( width > 48 )) && width=48
+    # Reserve room for the branch, status and SSH icon in narrow terminals.
+    (( width > COLUMNS - 28 )) && width=$(( COLUMNS - 28 ))
+    (( width < 8 )) && width=8
+    local part='%3~'
+    [[ ${(%):-%3~} == ${(%):-%~} ]] || part="…/$part"
+    local fmt="%${width}<…<${part}%<<"
+    export ZSH_PROMPT_PATH="${(%)fmt}"
+  }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook precmd _prompt_path
   eval "$(starship init zsh)"
 else
-  PROMPT='%~ %# '
+  PROMPT='%3~'
+  [[ -n ${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-} ]] && PROMPT+=' ⇄'
+  PROMPT+=$'\n''%# '
 fi
 
 # Load after all line-editor widgets and key bindings.

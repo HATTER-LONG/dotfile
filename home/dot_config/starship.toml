@@ -1,10 +1,24 @@
-format = "$directory$git_branch$git_status$character"
+format = '${env_var.path}$git_branch$git_status$hostname$line_break$character'
 add_newline = false
 
+[env_var.path]
+variable = 'ZSH_PROMPT_PATH'
+format = '[$env_value](blue) '
+
 [git_branch]
-symbol = "git:"
+format = '[$branch](fg:#b3a5cf) '
+truncation_length = 18
+truncation_symbol = '…'
+
+[git_status]
+format = '([$all_status$ahead_behind](magenta) )'
+
+[hostname]
+ssh_only = true
+ssh_symbol = '⇄'
+format = '[$ssh_symbol](bold yellow) '
 
 [character]
-success_symbol = "[❯](green)"
-error_symbol = "[❯](red)"
-vimcmd_symbol = "[❮](yellow)"
+success_symbol = '[❯](bold magenta)'
+error_symbol = '[❯](bold red)'
+vimcmd_symbol = '[❮](bold magenta)'

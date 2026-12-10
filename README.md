@@ -2,6 +2,12 @@
 
 在 PVE 上用 `ssh -t layton@192.168.6.138 'cd ~/dotfile-work && exec zsh -l'` 可直接试用。普通 SSH 登录仍进 Bash。工作分支为 `terminal-progress`，旧版在 `~/dotfile` 的 `main`。
 
+## Linux 试用范围
+
+Zsh 使用双行 Pure 风格。第一行是目录，只有在 Git 仓库里才显示分支、有变化才显示状态。SSH 时行末显示 `⇄`，本机省略会话标记。第二行 `❯` 输入命令。路径取末三级，过长时从左侧缩短，保留当前目录的末尾。常规窗口给路径最多 48 列，窄窗口给分支和状态额外留位，长分支名末尾显示 `…`。
+
+用 `ze` 启动 Zellij，新会话的 shell 为 Zsh，布局和按键采用默认值。开发语言、构建工具和镜像按具体项目单独安装。当前终端安装入口只处理 Linux，Homebrew 留待 macOS 实机阶段。
+
 ## 安装
 
 1. 在工作副本中运行 `sh scripts/install-zsh.sh --check`。管理员审阅后运行 `sh scripts/install-zsh.sh --install`。有 sudo 的账号可以用 sudo；PVE 上由 root 装系统包。脚本要求 Zsh 和 Vim，其他工具按已启用的软件源安装。支持 APT、DNF、pacman、zypper、apk 的分支，目前实测 Ubuntu 26.04 LXC。
@@ -32,7 +38,7 @@
 
 客户端文件位于 `font/`。其中 ZedMono Nerd Font Mono 和 Symbols Nerd Font 来自 [Nerd Fonts 3.5.1](https://github.com/ryanoasis/nerd-fonts/releases/tag/v3.5.1)，霞鹜文楷等宽来自 [1.530](https://github.com/lxgw/LxgwWenKai/releases/tag/v1.530)，Fantasque Sans Mono 沿用原来的大行高版本，来自 [1.8.0](https://github.com/belluzj/fantasque-sans/releases/tag/v1.8.0)。授权文本在 `font/licenses/`。
 
-SSH 图标由客户端绘制。在 Windows 或 Mac 上可运行以下命令取常规字重，安装后在终端配置中选择该字体。普通颜色无需安装字体。
+SSH 图标由客户端绘制。在 SSH 客户端上可运行以下命令取常规字重，安装后在终端配置中选择该字体。普通颜色无需安装字体。
 
 ```sh
 scp layton@192.168.6.138:/home/layton/dotfile-work/font/ZedMonoNerdFontMono-Regular.ttf .

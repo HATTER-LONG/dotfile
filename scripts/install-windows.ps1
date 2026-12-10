@@ -9,10 +9,12 @@ $local = [Environment]::GetFolderPath('LocalApplicationData')
 $dest = Join-Path $local 'terminal-dotfiles'
 $profileFile = Join-Path (Split-Path $PROFILE.CurrentUserAllHosts) 'Microsoft.PowerShell_profile.ps1'
 $loader = '$terminalProfile = Join-Path ([Environment]::GetFolderPath("LocalApplicationData")) "terminal-dotfiles/profile.ps1"; if (Test-Path -LiteralPath $terminalProfile) { . $terminalProfile }'
+$vimHome = if ($env:HOME) { $env:HOME } else { $HOME }
 $files = [ordered]@{
-    'windows/profile.ps1' = 'profile.ps1'
-    'home/dot_config/starship.toml' = 'starship.toml'
-    'home/dot_vimrc' = 'vimrc'
+    'windows/profile.ps1' = Join-Path $dest 'profile.ps1'
+    'home/dot_config/starship.toml' = Join-Path $dest 'starship.toml'
+    'home/dot_vimrc' = Join-Path $dest 'vimrc'
+    'windows/terminal-dotfiles-cursor.vim' = Join-Path $vimHome 'vimfiles/after/plugin/terminal-dotfiles-cursor.vim'
 }
 $packages = [ordered]@{
     git = 'Git.Git'
@@ -97,7 +99,7 @@ if ($Check) {
         '{0,-10} {1}' -f $name, ($path ?? 'missing')
     }
     foreach ($file in $files.GetEnumerator()) {
-        $target = Join-Path $dest $file.Value
+        $target = $file.Value
         if (!(Test-Path -LiteralPath $target) -or
             (Get-FileHash -LiteralPath $target).Hash -ne (Get-FileHash -LiteralPath (Join-Path $repo $file.Key)).Hash) {
             $missing += $file.Value
@@ -123,11 +125,11 @@ foreach ($package in $packages.GetEnumerator()) {
     if (!(Get-ToolPath $package.Key)) { throw "$($package.Value): WinGet exit $result, $($package.Key).exe not found on PATH." }
 }
 
-[void][IO.Directory]::CreateDirectory($dest)
 foreach ($file in $files.GetEnumerator()) {
     $source = Join-Path $repo $file.Key
-    $target = Join-Path $dest $file.Value
+    $target = $file.Value
     if (!(Test-Path -LiteralPath $target) -or (Get-FileHash -LiteralPath $source).Hash -ne (Get-FileHash -LiteralPath $target).Hash) {
+        [void][IO.Directory]::CreateDirectory((Split-Path $target))
         Copy-Item -LiteralPath $source -Destination $target
     }
 }

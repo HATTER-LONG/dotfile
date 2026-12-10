@@ -9,6 +9,11 @@ repo=$(CDPATH='' cd -P -- "$(dirname -- "$0")/.." && pwd -P)
 bin="$HOME/.local/bin"
 export PATH="$bin:$PATH"
 mkdir -p "$bin"
+# Debian and Ubuntu can ship bat as batcat. Make it available to scripts, too.
+if ! command -v bat >/dev/null 2>&1 && batcat=$(command -v batcat) &&
+    [ ! -e "$bin/bat" ] && [ ! -L "$bin/bat" ]; then
+    ln -s -- "$batcat" "$bin/bat"
+fi
 
 # Prefer installed packages. These official release archives cover minimal Linux hosts.
 install_tool() (

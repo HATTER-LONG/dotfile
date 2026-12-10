@@ -162,7 +162,8 @@ fi
 # Load after all line-editor widgets and key bindings.
 if [[ -z ${NO_COLOR:-} && $TERM != dumb ]]; then
   for _plugin in /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
-                 /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+                 /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+                 /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh; do
     if [[ -r $_plugin ]]; then
       source "$_plugin"
       break

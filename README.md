@@ -1,18 +1,23 @@
 # Zsh 终端配置
 
-在 PVE 上用 `ssh -t layton@192.168.6.138 'cd ~/dotfile-work && exec zsh -l'` 可直接试用。普通 SSH 登录仍进 Bash。工作分支为 `terminal-progress`，旧版在 `~/dotfile` 的 `main`。
+在 Linux 上试用时，先用普通用户克隆这个分支，再进入工作目录。登录账户的默认 shell 可以继续用 Bash。
+
+```sh
+git clone --branch terminal-progress https://github.com/HATTER-LONG/dotfile.git dotfile-work
+cd dotfile-work
+```
 
 ## Linux 试用范围
 
-Zsh 使用双行 Pure 风格。SSH 会话以 `⇄` 开头，本机直接从目录开始。进入 Git 仓库后显示分支和旧配置的状态图标，例如 📝 已修改、💼 已暂存（带数量）、🤔 未跟踪。🚀 表示分支与上游同步。第二行的 `❯` 平时是浅绿，上一条命令失败时变红。按 Esc 或连按 `jk` 进入 Vi 普通模式，箭头变成红色 `❮`，按 `i` 回到输入模式。右侧显示主机时间，上一条命令运行满两秒时加上 🛵 和耗时。路径取末三级，过长时从左侧缩短，保留当前目录的末尾。常规窗口给路径最多 48 列，窄窗口给分支和状态额外留位，长分支名末尾显示 `…`。
+Zsh 使用双行 Pure 风格。SSH 会话以 `⇄` 开头，本机直接从目录开始。进入 Git 仓库后显示分支和旧配置的状态图标，例如 📝 已修改、💼 已暂存（带数量）、🤔 未跟踪。🚀 表示分支与上游同步。第二行的 `❯` 平时是浅绿，上一条命令失败时变红。按 Esc 或连按 `jk` 进入 Vi 普通模式，箭头变成红色 `❮`，按 `i` 回到输入模式。右侧按北京时间（UTC+8）显示时钟，上一条命令运行满两秒时加上 🛵 和耗时。路径取末三级，过长时从左侧缩短，保留当前目录的末尾。常规窗口给路径最多 48 列，窄窗口给分支和状态额外留位，长分支名末尾显示 `…`。
 
 用 `ze` 启动 Zellij，新会话的 shell 为 Zsh，布局和按键采用默认值。开发语言、构建工具和镜像按具体项目单独安装。当前终端安装入口只处理 Linux，Homebrew 留待 macOS 实机阶段。
 
 ## 安装
 
-1. 在工作副本中运行 `sh scripts/install-zsh.sh --check`。管理员审阅后运行 `sh scripts/install-zsh.sh --install`。有 sudo 的账号可以用 sudo；PVE 上由 root 装系统包。脚本要求 Zsh 和 Vim，其他工具按已启用的软件源安装。支持 APT、DNF、pacman、zypper、apk 的分支，目前实测 Ubuntu 26.04 LXC。
-2. 切回普通用户，在同一个工作副本中运行 `sh scripts/setup-user.sh`。已有 chezmoi 和 Zellij 时直接复用；缺少时在 Linux x86-64 或 ARM64 上下载指定版本，校验 SHA-256 后装进 `~/.local/bin`。Zellij 使用默认设置。
-3. 用 `chezmoi diff` 检查将要写入的文件，再运行 `chezmoi apply`。若当前 shell 还找不到命令，可用 `~/.local/bin/chezmoi`。已有其他 chezmoi 源目录时使用 `chezmoi --source "$PWD" diff` 和 `chezmoi --source "$PWD" apply`。
+1. 在工作副本中运行 `sh scripts/install-zsh.sh --check`。管理员审阅后运行 `sh scripts/install-zsh.sh --install`。有 sudo 的账号可以用 sudo；PVE 上由 root 装系统包。脚本安装 Git、Zsh 和 Vim，其他工具按已启用的软件源安装。支持 APT、DNF、pacman、zypper、apk 的分支，已在 Ubuntu 26.04 LXC 验证 APT 安装计划，在 Alpine 3.25 x86-64 隔离环境完成 apk 安装。DNF、pacman、zypper 尚待实机验证。
+2. 切回普通用户，在同一个工作副本中运行 `sh scripts/setup-user.sh`。已有 chezmoi、Starship 或 Zellij 时直接复用对应命令。脚本在 Linux x86-64 或 ARM64 上下载缺少的工具，校验 SHA-256 后装进 `~/.local/bin`。Zellij 使用默认设置。
+3. 用 `chezmoi diff` 检查将要写入的文件，再运行 `chezmoi apply`。若当前 shell 还找不到命令，先运行 `export PATH="$HOME/.local/bin:$PATH"`。已有其他 chezmoi 源目录时使用 `chezmoi --source "$PWD" diff` 和 `chezmoi --source "$PWD" apply`。
 4. 运行 `zsh -l`，试 `l`、`preview`、`v README.md`。同一套脚本可以重跑。软件安装和下载只发生在安装步骤。
 
 ## 改动怎样生效
@@ -38,10 +43,6 @@ Zsh 使用双行 Pure 风格。SSH 会话以 `⇄` 开头，本机直接从目�
 
 客户端文件位于 `font/`。其中 ZedMono Nerd Font Mono 和 Symbols Nerd Font 来自 [Nerd Fonts 3.5.1](https://github.com/ryanoasis/nerd-fonts/releases/tag/v3.5.1)，霞鹜文楷等宽来自 [1.530](https://github.com/lxgw/LxgwWenKai/releases/tag/v1.530)，Fantasque Sans Mono 沿用原来的大行高版本，来自 [1.8.0](https://github.com/belluzj/fantasque-sans/releases/tag/v1.8.0)。授权文本在 `font/licenses/`。
 
-SSH 图标由客户端绘制。在 SSH 客户端上可运行以下命令取常规字重，安装后在终端配置中选择该字体。普通颜色无需安装字体。
-
-```sh
-scp layton@192.168.6.138:/home/layton/dotfile-work/font/ZedMonoNerdFontMono-Regular.ttf .
-```
+SSH 图标由客户端绘制。在本机安装工作副本中的 `font/ZedMonoNerdFontMono-Regular.ttf`，然后在 SSH 客户端的字体设置中选择 ZedMono Nerd Font Mono。
 
 旧版六个配置文件的其余选项见[旧配置待选](docs/旧配置待选.md)。

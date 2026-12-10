@@ -1,0 +1,4 @@
+/.chezmoiroot text eol=lf
+/home/** text eol=lf
+/scripts/*.sh text eol=lf
+*.ttf binary

@@ -16,8 +16,27 @@ zstyle ':completion:*' matcher-list ''
 autoload -Uz compinit
 compinit -i
 bindkey -v
-KEYTIMEOUT=30
-bindkey -M viins 'jk' vi-cmd-mode
+# Keep a short wait for Escape-prefixed terminal keys.
+KEYTIMEOUT=4
+# Leave 300 ms for a human-typed jk, independently of the terminal key timeout.
+zmodload zsh/datetime
+_vi_insert_j() {
+  zle .self-insert
+  typeset -gF _vi_j_at=$EPOCHREALTIME
+}
+_vi_insert_k() {
+  if [[ $LASTWIDGET == _vi_insert_j && $LBUFFER == *j ]] &&
+     (( EPOCHREALTIME - _vi_j_at <= 0.30 )); then
+    LBUFFER=${LBUFFER%j}
+    zle .vi-cmd-mode
+  else
+    zle .self-insert
+  fi
+}
+zle -N _vi_insert_j
+zle -N _vi_insert_k
+bindkey -M viins 'j' _vi_insert_j
+bindkey -M viins 'k' _vi_insert_k
 bindkey -M viins '^R' history-incremental-search-backward
 bindkey -M viins '^E' end-of-line
 
@@ -83,6 +102,19 @@ if (( ${+widgets[autosuggest-accept]} )); then
   bindkey -M viins '^E' _accept_suggestion_or_end
 fi
 
+# Set the cursor before Starship redraws the prompt, including on an empty line.
+if [[ -t 0 && -t 1 && $TERM == (xterm*|screen*|tmux*|foot*|alacritty*|kitty*|wezterm*) ]]; then
+  _zsh_vi_cursor() {
+    case $KEYMAP in
+      vicmd|visual|viopp) print -rn -- $'\e[2 q' ;;
+      *)                  print -rn -- $'\e[6 q' ;;
+    esac
+  }
+  autoload -Uz add-zle-hook-widget
+  add-zle-hook-widget line-init _zsh_vi_cursor
+  add-zle-hook-widget keymap-select _zsh_vi_cursor
+fi
+
 if (( $+commands[starship] )) && [[ $TERM != dumb ]]; then
   # Zsh truncates by display columns, including wide characters in a directory name.
   _prompt_path() {
@@ -112,19 +144,6 @@ if [[ ${ZSH_GIT_AUTO_FETCH:-0} == 1 ]]; then
   autoload -Uz add-zsh-hook
   add-zsh-hook chpwd _dotfiles_autofetch
   _dotfiles_autofetch
-fi
-
-# Reapply the cursor when ZLE takes the terminal back from a full-screen program.
-if [[ -t 0 && -t 1 && $TERM == (xterm*|screen*|tmux*|foot*|alacritty*|kitty*|wezterm*) ]]; then
-  _zsh_vi_cursor() {
-    case $KEYMAP in
-      vicmd|visual|viopp) print -rn -- $'\e[2 q' ;;
-      *)                  print -rn -- $'\e[6 q' ;;
-    esac
-  }
-  autoload -Uz add-zle-hook-widget
-  add-zle-hook-widget line-init _zsh_vi_cursor
-  add-zle-hook-widget keymap-select _zsh_vi_cursor
 fi
 
 # Load after all line-editor widgets and key bindings.

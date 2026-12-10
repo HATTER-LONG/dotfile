@@ -1,0 +1,119 @@
+[
+  // 保留 Ctrl+Q 退出当前操作的习惯。调试沿用 Zed 在断点处启用的 F5/F10/F11。
+  {
+    "unbind": {
+      "ctrl-q": "zed::Quit",
+      "f11": "zed::ToggleFullScreen"
+    },
+    "bindings": {
+      "ctrl-shift-f11": "zed::ToggleFullScreen"
+    }
+  },
+
+  // 编辑分屏、标签和项目命令只在普通模式接管按键。
+  {
+    "context": "Editor && mode == full && vim_mode == normal && !menu",
+    "bindings": {
+      "ctrl-h": "workspace::ActivatePaneLeft",
+      "ctrl-j": "workspace::ActivatePaneDown",
+      "ctrl-k": "workspace::ActivatePaneUp",
+      "ctrl-l": "workspace::ActivatePaneRight",
+      "alt-h": "pane::ActivatePreviousItem",
+      "alt-l": "pane::ActivateNextItem",
+      "shift-q": "pane::CloseActiveItem",
+      "ctrl-q": ["workspace::SendKeystrokes", "escape"],
+      "ctrl-\\": "terminal_panel::Toggle",
+      "space f f": "file_finder::Toggle",
+      "space /": "pane::DeploySearch",
+      "space e": "pane::RevealInProjectPanel",
+      "space g": "git_panel::ToggleFocus",
+      "space c a": "editor::ToggleCodeActions",
+      "space r": "editor::Rename",
+      "space t i": "editor::ToggleInlayHints",
+      "space o": "outline::Toggle",
+      "space a s": "project_symbols::Toggle",
+      "space x x": "diagnostics::Deploy",
+      "g shift-d": "editor::GoToDefinitionSplit",
+      "g h": "editor::GoToImplementation",
+      "g shift-h": "editor::GoToImplementationSplit",
+      "g t": "editor::GoToTypeDefinition",
+      "g shift-t": "editor::GoToTypeDefinitionSplit",
+      "g r": "editor::FindAllReferences",
+      "g i": "editor::SwitchSourceHeader"
+    }
+  },
+
+  // H/L 和 Sneak 只作用于普通、可视模式，保留操作符等待时的后续按键。
+  {
+    "context": "Editor && mode == full && (vim_mode == normal || vim_mode == visual) && !menu",
+    "bindings": {
+      "shift-h": "vim::FirstNonWhitespace",
+      "shift-l": "vim::EndOfLine",
+      "s": "vim::PushSneak",
+      "shift-s": "vim::PushSneakBackward"
+    }
+  },
+
+  // 可视模式粘贴后保留原剪贴板，可连续替换多处。
+  {
+    "context": "Editor && mode == full && vim_mode == visual && !menu",
+    "bindings": {
+      "q": "vim::SwitchToNormalMode",
+      "ctrl-q": "vim::SwitchToNormalMode",
+      "p": ["vim::Paste", { "preserve_clipboard": true }],
+      "ctrl-c": "editor::Copy",
+      "ctrl-x": "editor::Cut"
+    }
+  },
+
+  // 插入模式下连按 jk 退出。
+  {
+    "context": "Editor && mode == full && vim_mode == insert",
+    "bindings": {
+      "j k": "vim::NormalBefore"
+    }
+  },
+
+  // 补全菜单使用自己的按键。普通模式的 Ctrl+V、Ctrl+O、Ctrl+A、Ctrl+X 留给 Vim。
+  {
+    "context": "Editor && mode == full && vim_mode == insert && !menu",
+    "bindings": {
+      "ctrl-q": "vim::NormalBefore",
+      "ctrl-j": "editor::MoveRight",
+      "ctrl-k": "editor::MoveLeft",
+      "ctrl-c": "editor::Copy",
+      "ctrl-x": "editor::Cut",
+      "ctrl-v": "editor::Paste",
+      "ctrl-y": "editor::Undo",
+      "ctrl-f": "buffer_search::Deploy",
+      "ctrl-o": "workspace::Open",
+      "ctrl-a": "editor::SelectAll"
+    }
+  },
+
+  // 项目树正在重命名时，字母仍可正常输入。
+  {
+    "context": "ProjectPanel && not_editing",
+    "bindings": {
+      "a": "project_panel::NewFile",
+      "shift-a": "project_panel::NewDirectory",
+      "r": "project_panel::Rename",
+      "d": "project_panel::Delete",
+      "x": "project_panel::Cut",
+      "c": "project_panel::Copy",
+      "p": "project_panel::Paste",
+      "ctrl-q": "workspace::CloseActiveDock",
+      "space f f": "file_finder::Toggle",
+      "ctrl-\\": "terminal_panel::Toggle"
+    }
+  },
+
+  // 终端只额外保留开关面板的按键。
+  {
+    "context": "Terminal",
+    "bindings": {
+      "ctrl-q": "terminal_panel::Toggle",
+      "ctrl-\\": "terminal_panel::Toggle"
+    }
+  }
+]

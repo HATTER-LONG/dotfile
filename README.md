@@ -19,6 +19,8 @@ cd dotfile-work
 
 脚本为当前用户安装缺少的工具，并把配置接到 PowerShell profile。常用命令走 WinGet，Vim 和 Zellij 使用官方便携包。新开一个 PowerShell 标签页就能用。运行 `.\scripts\install-windows.ps1 -Check` 可以检查工具和配置。以后拉取更新，再跑一次安装脚本即可。自动化脚本用 `pwsh -NoProfile -NonInteractive -File 脚本.ps1`，可以直接调用 `git`、`rg`、`fd` 等命令。
 
+同一次安装也会同步 Windows Zed 的 Vim 键表、字体和集成终端设置。`jk` 回普通模式，`Space f f` 找文件，`Ctrl+H/J/K/L` 切分屏。更多操作见 [Zed 使用说明](docs/zed.md)。
+
 **Linux**　先让管理员安装系统工具，再用自己的账号部署配置：
 
 ```sh

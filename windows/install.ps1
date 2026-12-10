@@ -65,6 +65,7 @@ if ($Check) {
         }
     }
     if ($packages.Contains('zellij')) { & (Join-Path $PSScriptRoot 'zellij/install.ps1') -Check }
+    & (Join-Path $PSScriptRoot 'zed/install.ps1') -Check
     if (!(Test-ProfileLoader)) { $missing += 'PowerShell profile loader' }
     if ($missing) { throw "Run install-windows.ps1 to install or update: $($missing -join ', ')" }
     'Tools and profile are ready.'
@@ -95,6 +96,7 @@ foreach ($file in $files.GetEnumerator()) {
         Copy-Item -LiteralPath $source -Destination $target
     }
 }
+& (Join-Path $PSScriptRoot 'zed/install.ps1')
 if (!(Test-ProfileLoader)) {
     [void][IO.Directory]::CreateDirectory((Split-Path $profileFile))
     Add-Content -LiteralPath $profileFile -Value ("`n" + $loader)

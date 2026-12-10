@@ -1,0 +1,65 @@
+{
+  "vim_mode": true,
+  "vim": {
+    "use_system_clipboard": "always"
+  },
+  "ui_font_size": 16,
+  "buffer_font_size": 15,
+  "buffer_font_family": "Lilex Nerd Font Mono",
+  "buffer_font_features": {
+    "calt": true
+  },
+  "theme": "Catppuccin Frappé",
+  "icon_theme": "Catppuccin Mocha",
+  "auto_install_extensions": {
+    "catppuccin": true,
+    "catppuccin-icons": true
+  },
+  "theme_overrides": {
+    "Catppuccin Frappé": {
+      "syntax": {
+        "comment": {
+          "font_style": "italic"
+        }
+      },
+      "editor.active_line.background": "#add8e610"
+    }
+  },
+  "terminal": {
+    "shell": {
+      "program": "pwsh"
+    },
+    "font_family": "Lilex Nerd Font Mono",
+    "font_fallbacks": [
+      "Symbols Nerd Font Mono"
+    ]
+  },
+  "format_on_save": "on",
+  "colorize_brackets": true,
+  "always_treat_brackets_as_autoclosed": false,
+  "inlay_hints": {
+    "show_value_hints": true,
+    "show_background": true
+  },
+  "diff_view_style": "split",
+  "project_panel": {
+    "dock": "left",
+    "hide_gitignore": false,
+    "hide_hidden": false
+  },
+  "outline_panel": {
+    "dock": "right"
+  },
+  "git_panel": {
+    "dock": "left"
+  },
+  "debugger": {
+    "dock": "bottom",
+    "stepping_granularity": "line",
+    "save_breakpoints": true
+  },
+  "cli_default_open_behavior": "new_window",
+  "jupyter": {
+    "enabled": false
+  }
+}

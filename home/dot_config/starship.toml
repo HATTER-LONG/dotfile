@@ -1,5 +1,5 @@
 format = '$hostname${env_var.path}$git_branch$git_status$line_break$character'
-right_format = '$cmd_duration$time'
+right_format = '$cmd_duration'
 add_newline = false
 
 [env_var.path]
@@ -32,12 +32,7 @@ format = '[$ssh_symbol](bold fg:#f4ca88) '
 
 [cmd_duration]
 min_time = 2_000
-format = '[🛵 $duration](fg:#f4ca88) '
-
-[time]
-disabled = false
-time_format = '%T'
-format = '[$time](fg:#839187)'
+format = '[🛵 $duration](fg:#f4ca88)'
 
 [character]
 success_symbol = '[❯](bold fg:#a6e3a1)'

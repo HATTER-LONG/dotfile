@@ -2,7 +2,7 @@ format = '$hostname${env_var.path}$git_branch$git_status$line_break$cmd_duration
 add_newline = false
 
 [env_var.path]
-variable = 'ZSH_PROMPT_PATH'
+variable = 'TERMINAL_PROMPT_PATH'
 format = '[$env_value](fg:#82b9ed) '
 
 [git_branch]

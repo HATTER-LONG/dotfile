@@ -67,7 +67,9 @@ let s:ssh = !empty($SSH_CONNECTION . $SSH_CLIENT . $SSH_TTY)
 let s:native_clipboard = has('gui_running')
       \ || (!empty($DISPLAY) && has('xterm_clipboard'))
       \ || (!empty($WAYLAND_DISPLAY) && has('wayland_clipboard'))
-if !s:ssh && has('clipboard') && s:native_clipboard
+if !s:ssh && has('win32') && has('clipboard')
+  set clipboard=unnamed
+elseif !s:ssh && has('clipboard') && s:native_clipboard
   set clipboard=unnamedplus
 elseif exists('##TextYankPost') && has('ttyout')
   let s:clipcopy = expand('~/.local/bin/clipcopy')

@@ -150,7 +150,7 @@ if (( $+commands[starship] )) && [[ $TERM != dumb && '❯' == ? ]]; then
     local part='%3~'
     [[ ${(%):-%3~} == ${(%):-%~} ]] || part="…/$part"
     local fmt="%${width}<…<${part}%<<"
-    export ZSH_PROMPT_PATH="${(%)fmt}"
+    export TERMINAL_PROMPT_PATH="${(%)fmt}"
   }
   autoload -Uz add-zsh-hook
   add-zsh-hook precmd _prompt_path

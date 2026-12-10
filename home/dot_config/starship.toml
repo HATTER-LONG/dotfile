@@ -1,5 +1,5 @@
 format = '$hostname${env_var.path}$git_branch$git_status$line_break$cmd_duration$character'
-add_newline = false
+add_newline = true
 
 [env_var.path]
 variable = 'TERMINAL_PROMPT_PATH'

@@ -54,7 +54,6 @@ alias rm='rm -i'
 alias lr='ls -R'
 alias disk='df -h'
 if (( $+commands[vim] )); then alias v=vim; fi
-if (( $+commands[lazygit] )); then alias lz=lazygit; fi
 if (( $+commands[subl] )); then alias s=subl; fi
 if (( $+commands[zeditor] && ! $+commands[zed] )); then alias zed=zeditor; fi
 if (( $+commands[xdg-open] && ! $+commands[open] )); then alias open=xdg-open; fi

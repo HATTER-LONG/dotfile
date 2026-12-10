@@ -1,5 +1,10 @@
-if (( $+commands[zellij] )); then
-  ze() { SHELL=${commands[zsh]} command zellij "$@"; }
+if [[ -r ${XDG_DATA_HOME:-$HOME/.local/share}/terminal-dotfiles/zellij/shell.zsh ]]; then
+  source "${XDG_DATA_HOME:-$HOME/.local/share}/terminal-dotfiles/zellij/shell.zsh"
+else
+  if (( $+commands[zellij] )); then
+    ze() { SHELL=${commands[zsh]} command zellij "$@"; }
+  fi
+  if (( $+commands[lazygit] )); then alias lz=lazygit; fi
 fi
 
 mkd() {

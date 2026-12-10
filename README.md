@@ -30,7 +30,7 @@ chezmoi --source "$PWD" apply
 zsh -l
 ```
 
-没有 sudo 权限时，请管理员运行第一步。以后拉取更新，重新运行两条 chezmoi 命令，再用 `exec zsh` 加载配置。
+没有 sudo 时，请管理员运行第一步。`setup-user.sh` 会为当前用户安装 Zellij、lazygit 和三个插件。以后更新时，先 `git pull --ff-only`，再运行 `sh scripts/setup-user.sh`、`chezmoi --source "$PWD" apply` 和 `exec zsh`。
 
 **字体**　在打开终端的电脑上安装 [Lilex Nerd Font Mono](font/)，然后在终端的字体设置里选中它。SSH 到服务器时，也在客户端选字体。
 
@@ -44,6 +44,15 @@ zsh -l
 | Git 和终端会话 | `gst` 看 Git 状态，`gd` 看差异，`lz` 打开 lazygit，`ze` 启动 Zellij。 |
 | Vim 和剪贴板 | `v 文件` 使用仓库的 Vim 配置，`yy` 复制一行，选中文字按 `y`。SSH 到 Linux 时，复制到本机需要客户端允许 OSC 52。 |
 
-**Windows 上的 Zellij**　在项目目录输入 `ze`，底栏左侧显示模式和标签，右侧显示当前 Zellij 会话名。输入 `ze dev`，同一个标签页左边开 Vim，右边开 PowerShell。已经在 Zellij 里时，这两个命令会在当前会话新开一个标签。
+## Zellij
 
-`Ctrl+G` 在绿色 `NORMAL` 和紫色 `LOCKED` 之间切换。Normal 下按 `Ctrl+Y` 搜快捷键，按 `Ctrl+F` 搜当前会话的标签，输入标签名后按 `Enter` 跳转。`Esc` 关闭浮窗。在已有会话里更新配置后，新开一个 Windows Terminal 标签并运行 `ze`，就能用新快捷键。需要把快捷键交给 Vim 时切到 Locked。在 PowerShell 输入 `lz` 打开 lazygit 浮窗，按 `q` 回到原来的分屏。
+Linux 和 Windows 都在项目目录输入 `ze`。底栏左侧显示模式和标签，右侧显示会话名。输入 `ze dev` 打开开发布局：左侧是文件树，右侧是 Vim，下方是终端。在已有会话里运行这两个命令，会新增一个标签。
+
+| 操作 | 按键或命令 |
+| --- | --- |
+| 选文件 | 在左侧用 `j`、`k` 移动，`Enter` 展开目录或在右侧打开文件。用 Vim 的 `Ctrl+W` 再按 `h` 回到文件树。 |
+| 查快捷键、切标签 | Normal 下按 `Ctrl+Y` 搜快捷键，`Ctrl+F` 按名字搜标签，`Enter` 跳转，`Esc` 关闭浮窗。 |
+| 把按键交给 Vim 或终端 | `Ctrl+G` 切换 Normal 和 Locked。在 Locked 下使用应用自己的快捷键，再按一次返回。 |
+| 看 Git | 在下方终端输入 `lz` 打开 lazygit 浮窗，按 `q` 返回。 |
+
+更新布局后，从 Zellij 外运行 `ze` 加载新键位。插件授权、单独检查布局和配置目录见[Zellij 使用说明](docs/zellij.md)。

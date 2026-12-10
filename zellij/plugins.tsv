@@ -1,0 +1,4 @@
+Key	File	SHA256	Url
+zjstatus	zjstatus-0.25.0.wasm	282ceab219e56e1908c9fac33907241fe6c3e1ef7d85faab3e5f438cef87b8fe	https://github.com/dj95/zjstatus/releases/download/v0.25.0/zjstatus.wasm
+forgot	zellij-forgot-0.4.2.wasm	31194145519dbdc128685b456f970374378fa19fc9da742fbe4a321bace449db	https://github.com/karimould/zellij-forgot/releases/download/0.4.2/zellij_forgot.wasm
+room	room-1.2.2.wasm	8f79a67fc9e3655c22f18f5e9c50560ff3053cf45d85ad28445de71e3c54f307	https://github.com/rvcas/room/releases/download/v1.2.2/room.wasm

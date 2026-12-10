@@ -1,0 +1,6 @@
+tab name=__TAB_NAME__ {
+    pane name="Vim" command="vim" size="75%" focus=true {
+        args "-S" __PICKER__
+    }
+    pane name="Zsh"
+}

@@ -1,0 +1,80 @@
+#!/bin/sh
+# Install system packages only. Run chezmoi separately as the target user.
+set -eu
+export LC_ALL=C
+
+mode=${1:---check}
+case "$mode:$#" in
+    --check:0|--check:1|--install:1) ;;
+    *) echo "Usage: $0 [--check|--install]" >&2; exit 2 ;;
+esac
+
+if [ "$mode" = --check ]; then
+    for name in zsh fzf starship; do
+        if path=$(command -v "$name"); then
+            printf '%-20s %s\n' "$name" "$path"
+        else
+            printf '%-20s missing\n' "$name"
+        fi
+    done
+    if command -v zsh >/dev/null; then
+        zsh -ic 'if (( ${+widgets[autosuggest-accept]} )); then print "autosuggestions      loaded"; else print "autosuggestions      inactive"; fi'
+    fi
+    exit 0
+fi
+
+if [ "$(id -u)" != 0 ]; then
+    echo "System packages need an administrator. Ask root to run this script with --install, or use sudo if authorized. Apply dotfiles as your normal user." >&2
+    exit 1
+fi
+if [ ! -r /etc/os-release ]; then
+    echo "Cannot identify this Linux distribution. Install zsh with your system package manager." >&2
+    exit 1
+fi
+. /etc/os-release
+manager=
+for family in "${ID:-}" ${ID_LIKE:-}; do
+    case "$family" in
+        debian|ubuntu) manager=apt; break ;;
+        fedora|rhel|centos|rocky|almalinux) manager=dnf; break ;;
+        arch|archlinux|manjaro) manager=pacman; break ;;
+        opensuse*|suse|sles) manager=zypper; break ;;
+        alpine) manager=apk; break ;;
+    esac
+done
+
+install_packages() {
+    case "$manager" in
+        apt) apt-get install -y --no-install-recommends "$@" ;;
+        dnf) dnf install -y "$@" ;;
+        pacman) pacman -S --needed --noconfirm "$@" ;;
+        zypper) zypper --non-interactive install --no-recommends "$@" ;;
+        apk) apk add "$@" ;;
+    esac
+}
+
+available() {
+    case "$manager" in
+        apt) apt-cache policy "$1" | grep -Eq 'Candidate: [^ (]' ;;
+        dnf) dnf -q list "$1" >/dev/null 2>&1 ;;
+        pacman) pacman -Si "$1" >/dev/null 2>&1 ;;
+        zypper) zypper --non-interactive search --match-exact --type package "$1" >/dev/null 2>&1 ;;
+        apk) apk search -x "$1" | grep -q . ;;
+    esac
+}
+
+if [ -z "$manager" ]; then
+    echo "Unsupported distribution: ${ID:-unknown}. Install zsh manually; you can still use the dotfiles." >&2
+    exit 1
+fi
+if [ "$manager" = apt ] && ! available zsh; then apt-get update; fi
+# The distro resolves dependencies and skips packages already installed.
+set -- zsh
+for pkg in fzf zsh-autosuggestions starship; do
+    if available "$pkg"; then
+        set -- "$@" "$pkg"
+    else
+        printf 'Optional package not found in configured repositories: %s\n' "$pkg" >&2
+    fi
+done
+install_packages "$@"

@@ -1,0 +1,72 @@
+# Interactive Zsh configuration. Running the shell never installs software.
+if [[ -d $HOME/.local/bin ]]; then
+  typeset -U path
+  path=("$HOME/.local/bin" "${path[@]}")
+fi
+
+HISTFILE=${ZDOTDIR:-$HOME}/.zsh_history
+HISTSIZE=20000
+SAVEHIST=10000
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE
+
+autoload -Uz compinit
+compinit -i
+bindkey -v
+KEYTIMEOUT=30
+bindkey -M viins 'jk' vi-cmd-mode
+bindkey -M viins '^R' history-incremental-search-backward
+bindkey -M viins '^E' end-of-line
+
+alias ..='cd ..'
+alias ...='cd ../..'
+alias g='git'
+alias l='ls -l'
+alias la='ls -lA'
+
+# Use the installed fzf's own integration so its widgets match its version.
+if [[ -t 0 && -t 1 ]] && (( $+commands[fzf] )); then
+  if _fzf_init=$(fzf --zsh 2>/dev/null); then
+    eval "$_fzf_init"
+  else
+    for _keys in /usr/share/doc/fzf/examples/key-bindings.zsh \
+                 /usr/share/fzf/shell/key-bindings.zsh \
+                 /usr/share/fzf/key-bindings.zsh /usr/share/fzf/shell-bindings.zsh; do
+      if [[ -r $_keys ]]; then
+        source "$_keys"
+        break
+      fi
+    done
+  fi
+  unset _fzf_init _keys
+fi
+
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+for _plugin in /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+               /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
+               /usr/share/zsh/plugins/zsh-autosuggestions/autosuggestions.zsh \
+               /usr/share/zsh-autosuggestions/autosuggestions.zsh; do
+  if [[ -r $_plugin ]]; then
+    source "$_plugin"
+    break
+  fi
+done
+unset _plugin
+
+if (( ${+widgets[autosuggest-accept]} )); then
+  # In the middle of a command keep the usual end-of-line action.
+  _accept_suggestion_or_end() {
+    if (( CURSOR == ${#BUFFER} )) && [[ -n $POSTDISPLAY ]]; then
+      zle autosuggest-accept
+    else
+      zle end-of-line
+    fi
+  }
+  zle -N _accept_suggestion_or_end
+  bindkey -M viins '^E' _accept_suggestion_or_end
+fi
+
+if (( $+commands[starship] )) && [[ $TERM != dumb ]]; then
+  eval "$(starship init zsh)"
+else
+  PROMPT='%~ %# '
+fi

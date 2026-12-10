@@ -20,8 +20,63 @@ bindkey -M viins '^E' end-of-line
 alias ..='cd ..'
 alias ...='cd ../..'
 alias g='git'
-alias l='ls -l'
-alias la='ls -lA'
+# Colour file listings and Zsh's completion menu with the same palette.
+if [[ -z ${NO_COLOR:-} && $TERM != dumb ]]; then
+  if (( $+commands[vivid] )) && _palette=$(vivid generate one-dark 2>/dev/null); then
+    export LS_COLORS=$_palette
+  elif [[ -z ${LS_COLORS:-} ]] && (( $+commands[dircolors] )); then
+    eval "$(dircolors -b)"
+  fi
+  unset _palette
+  if [[ -n ${LS_COLORS:-} ]]; then
+    zstyle ':completion:*' list-colors "${(@s.:.)LS_COLORS}"
+  else
+    zstyle ':completion:*' list-colors 'di=01;34' 'ln=01;36'
+  fi
+fi
+
+if (( $+commands[eza] )); then
+  if [[ -n ${NO_COLOR:-} || $TERM == dumb ]]; then
+    alias ls='eza --group-directories-first --color=never --icons=never'
+  else
+    alias ls='eza --group-directories-first --color=auto --icons=auto'
+  fi
+  alias l='ls -l --header --git'
+  alias la='ls -la --header --git'
+else
+  if [[ -z ${NO_COLOR:-} && $TERM != dumb ]]; then
+    if command ls --color=auto -d . >/dev/null 2>&1; then
+      alias ls='ls --color=auto'
+    elif [[ $OSTYPE == darwin* || $OSTYPE == *bsd* ]]; then
+      alias ls='ls -G'
+    fi
+  fi
+  alias l='ls -l'
+  alias la='ls -lA'
+fi
+
+# Use the native distro binaries, including Debian's alternate names.
+if (( ! $+commands[fd] && $+commands[fdfind] )); then alias fd=fdfind; fi
+if (( ! $+commands[bat] && $+commands[batcat] )); then alias bat=batcat; fi
+for _fd in fd fdfind; do
+  if (( $+commands[$_fd] )); then
+    export FZF_DEFAULT_COMMAND="${FZF_DEFAULT_COMMAND:-$_fd --type f}"
+    export FZF_CTRL_T_COMMAND="${FZF_CTRL_T_COMMAND:-$_fd --type f}"
+    break
+  fi
+done
+unset _fd
+
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
+fi
+if (( $+commands[fzf] && ($+commands[bat] || $+commands[batcat]) )); then
+  preview() {
+    local viewer=${commands[bat]:-${commands[batcat]}}
+    fzf --height=70% --layout=reverse \
+        --preview "${(q)viewer} --color=always --paging=never --style=numbers --line-range=:250 -- {}" "$@"
+  }
+fi
 
 # Use the installed fzf's own integration so its widgets match its version.
 if [[ -t 0 && -t 1 ]] && (( $+commands[fzf] )); then
@@ -69,4 +124,16 @@ if (( $+commands[starship] )) && [[ $TERM != dumb ]]; then
   eval "$(starship init zsh)"
 else
   PROMPT='%~ %# '
+fi
+
+# Load after all line-editor widgets and key bindings.
+if [[ -z ${NO_COLOR:-} && $TERM != dumb ]]; then
+  for _plugin in /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+                 /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+    if [[ -r $_plugin ]]; then
+      source "$_plugin"
+      break
+    fi
+  done
+  unset _plugin
 fi

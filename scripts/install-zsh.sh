@@ -9,16 +9,29 @@ case "$mode:$#" in
     *) echo "Usage: $0 [--check|--install]" >&2; exit 2 ;;
 esac
 
-if [ "$mode" = --check ]; then
-    for name in zsh fzf starship; do
+check_command() {
+    label=$1
+    shift
+    for name do
         if path=$(command -v "$name"); then
-            printf '%-20s %s\n' "$name" "$path"
-        else
-            printf '%-20s missing\n' "$name"
+            printf '%-20s %s\n' "$label" "$path"
+            return
         fi
     done
+    printf '%-20s missing\n' "$label"
+}
+
+if [ "$mode" = --check ]; then
+    for name in zsh eza vivid zoxide fzf rg starship; do
+        check_command "$name" "$name"
+    done
+    check_command bat bat batcat
+    check_command fd fd fdfind
     if command -v zsh >/dev/null; then
-        zsh -ic 'if (( ${+widgets[autosuggest-accept]} )); then print "autosuggestions      loaded"; else print "autosuggestions      inactive"; fi'
+        zsh -ic '
+          if (( ${+widgets[autosuggest-accept]} )); then print "autosuggestions      loaded"; else print "autosuggestions      inactive"; fi
+          if (( ${+functions[_zsh_highlight]} )); then print "syntax highlighting  loaded"; else print "syntax highlighting  inactive"; fi
+        '
     fi
     exit 0
 fi
@@ -69,8 +82,12 @@ if [ -z "$manager" ]; then
 fi
 if [ "$manager" = apt ] && ! available zsh; then apt-get update; fi
 # The distro resolves dependencies and skips packages already installed.
+case "$manager" in
+    apt|dnf) fd_package=fd-find ;;
+    *) fd_package=fd ;;
+esac
 set -- zsh
-for pkg in fzf zsh-autosuggestions starship; do
+for pkg in eza vivid zoxide bat "$fd_package" ripgrep fzf starship zsh-autosuggestions zsh-syntax-highlighting; do
     if available "$pkg"; then
         set -- "$@" "$pkg"
     else

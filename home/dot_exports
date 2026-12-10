@@ -1,0 +1,18 @@
+# Interactive tools inherit these defaults; explicit user settings win.
+if [[ -z ${EDITOR:-} ]]; then
+  if (( $+commands[vim] )); then export EDITOR=vim; else export EDITOR=vi; fi
+fi
+export VISUAL=${VISUAL:-$EDITOR}
+export BAT_THEME=${BAT_THEME:-Nord}
+if [[ -z ${NO_COLOR:-} && $TERM != dumb ]]; then
+  export FZF_DEFAULT_OPTS=${FZF_DEFAULT_OPTS-'--color=bg+:#302D41,bg:#1E1E2E,spinner:#F8BD96,hl:#F28FAD --color=fg:#D9E0EE,header:#F28FAD,info:#DDB6F2,pointer:#F8BD96 --color=marker:#F8BD96,fg+:#F2CDCD,prompt:#DDB6F2,hl+:#F28FAD'}
+fi
+
+for _fd in fd fdfind; do
+  if (( $+commands[$_fd] )); then
+    export FZF_DEFAULT_COMMAND="${FZF_DEFAULT_COMMAND:-$_fd --type f}"
+    export FZF_CTRL_T_COMMAND="${FZF_CTRL_T_COMMAND:-$_fd --type f}"
+    break
+  fi
+done
+unset _fd

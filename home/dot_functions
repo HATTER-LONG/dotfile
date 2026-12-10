@@ -1,0 +1,114 @@
+if (( $+commands[zellij] )); then
+  ze() { SHELL=${commands[zsh]} command zellij "$@"; }
+fi
+
+mkd() {
+  if (( $# != 1 )); then print -u2 'usage: mkd DIRECTORY'; return 2; fi
+  command mkdir -p -- "$1" && builtin cd -- "$1"
+}
+
+if (( $+commands[fzf] && ($+commands[bat] || $+commands[batcat]) )); then
+  preview() {
+    local viewer=${commands[bat]:-${commands[batcat]}}
+    fzf --height=70% --layout=reverse \
+        --preview "${(q)viewer} --color=always --paging=never --style=numbers --line-range=:250 -- {}" "$@"
+  }
+fi
+
+_list_entries() {
+  (( $# )) || return 0
+  if (( $+commands[eza] )); then command eza -ld -- "$@"; else command ls -ld -- "$@"; fi
+}
+lf()  { _list_entries *(N.); }
+ld()  { _list_entries *(N/); }
+l.f() { _list_entries .*(N.); }
+l.d() { _list_entries .*(N/); }
+duf() {
+  local -a entries=(./*(DN))
+  (( ${#entries} )) || return 0
+  command du -sh -- "${entries[@]}"
+}
+# Use bat for interactive reading; pipes and cat options retain cat's semantics.
+cat() {
+  local viewer=${commands[bat]:-${commands[batcat]}}
+  if [[ -n $viewer && -t 1 && $# -gt 0 && -z ${(M)@:#-*} ]]; then
+    command "$viewer" -- "$@"
+  else
+    command cat "$@"
+  fi
+}
+readme() {
+  setopt localoptions extendedglob
+  local f
+  for f in README.md README README.txt (#i)readme.(md|markdown|mkd|txt)(N.); do
+    [[ -f $f ]] || continue
+    if (( $+commands[glow] )) && [[ -t 1 ]]; then command glow "$f"; else cat "$f"; fi
+    return
+  done
+  print -u2 'No README in this directory'; return 1
+}
+fshow() {
+  git rev-parse --git-dir >/dev/null 2>&1 || return 1
+  git log --format='%h %s%d' "$@" |
+    fzf --no-sort --reverse --header='Enter: show commit   Alt-Y: copy hash' \
+        --preview='git --no-pager show --color=always {1}' \
+        --bind='enter:execute(git show --color=always {1}),alt-y:execute-silent(git rev-parse --verify {1} | clipcopy)'
+}
+_http_text() {
+  if (( $+commands[curl] )); then command curl -fsS --max-time 15 --globoff "$1"
+  else command wget -q -T 15 -O - "$1"
+  fi
+}
+weather() { _http_text "https://wttr.in/${1// /%20}?m2F&format=v2"; }
+ip-address() { _http_text "https://ipinfo.io/${1:+$1/}json"; }
+
+# Review each matching file; keep Git's own data outside the search.
+rmtemp() {
+  command find . -name .git -prune -o -type f \( -name '*~formatting*' -o -name .DS_Store \) -exec rm -i -- '{}' \;
+}
+
+ch() {
+  local answer file
+  local -a files=("${ZDOTDIR:-$HOME}/.zsh_history" "$HOME/.bash_history")
+  [[ -t 0 ]] || { print -u2 'Run ch interactively.'; return 1; }
+  print -r -- "Clear this account's Zsh and Bash history? Other open shells may write theirs back."
+  read -r 'answer?Type CLEAR HISTORY to continue: ' && [[ $answer == 'CLEAR HISTORY' ]] || return 1
+  for file in "${files[@]}"; do
+    [[ ! -L $file && ( ! -e $file || ( -f $file && -w $file ) ) ]] || { print -u2 -r -- "Cannot clear $file"; return 1; }
+  done
+  for file in "${files[@]}"; do
+    if [[ -e $file ]]; then : >| "$file" || return 1; fi
+  done
+  unset HISTFILE
+  if [[ -o login ]]; then exec zsh -l; else exec zsh; fi
+}
+
+git-remove-all-commit() {
+  local ref branch old tree new backup answer state
+  [[ -t 0 ]] || { print -u2 'Run interactively in a clean working tree.'; return 1; }
+  ref=$(git symbolic-ref -q HEAD) && old=$(git rev-parse --verify HEAD) || return 1
+  branch=${ref#refs/heads/}
+  [[ $ref == refs/heads/* && $(git rev-parse --is-bare-repository) == false ]] || return 1
+  local dirty
+  dirty=$(git status --porcelain --untracked-files=normal) || return 1
+  [[ -z $dirty ]] || { print -u2 'Commit or stash current changes first.'; return 1; }
+  for state in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply sequencer BISECT_START; do
+    [[ ! -e $(git rev-parse --git-path "$state") ]] || { print -u2 'Finish the current Git operation first.'; return 1; }
+  done
+  backup="backup/history/$branch-$(date +%Y%m%d-%H%M%S)"
+  print -r -- "Replace the local history of $branch with one commit. The previous tip will be saved at $backup."
+  read -r "answer?Type RESET $branch to continue: " && [[ $answer == "RESET $branch" ]] || return 1
+  tree=$(git rev-parse --verify "$old^{tree}") && new=$(git commit-tree "$tree" -m 'Initial commit') || return 1
+  printf 'create refs/heads/%s %s\nupdate %s %s %s\n' "$backup" "$old" "$ref" "$new" "$old" | git update-ref --stdin || return 1
+  print -r -- "Local branch updated. Previous history: $backup"
+}
+
+# Opt in per account; entering several subdirectories of a repo triggers one fetch.
+_dotfiles_autofetch() {
+  local dir
+  dir=$(command git rev-parse --absolute-git-dir 2>/dev/null) || return 0
+  (( EPOCHSECONDS - ${_dotfiles_last_fetch[$dir]:-0} >= 900 )) || return 0
+  _dotfiles_last_fetch[$dir]=$EPOCHSECONDS
+  (GIT_TERMINAL_PROMPT=0 command git fetch --quiet </dev/null >/dev/null 2>&1) &!
+  return 0
+}

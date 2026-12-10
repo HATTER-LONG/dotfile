@@ -24,7 +24,7 @@ check_command() {
 if [ "$mode" = --check ]; then
     PATH="$HOME/.local/bin:$PATH"
     export PATH
-    for name in git zsh vim chezmoi zellij eza vivid zoxide fzf rg starship; do
+    for name in git zsh vim lazygit clipcopy chezmoi zellij eza vivid zoxide fzf rg starship; do
         check_command "$name" "$name"
     done
     check_command bat bat batcat
@@ -96,7 +96,7 @@ set -- git zsh "$vim_package" ca-certificates
 if ! command -v curl >/dev/null && ! command -v wget >/dev/null; then set -- "$@" curl; fi
 if ! command -v tar >/dev/null; then set -- "$@" tar; fi
 if ! command -v gzip >/dev/null; then set -- "$@" gzip; fi
-for pkg in chezmoi zellij eza vivid zoxide bat "$fd_package" ripgrep fzf starship zsh-autosuggestions zsh-syntax-highlighting; do
+for pkg in chezmoi zellij lazygit wl-clipboard xclip eza vivid zoxide bat "$fd_package" ripgrep fzf starship zsh-autosuggestions zsh-syntax-highlighting; do
     if available "$pkg"; then
         set -- "$@" "$pkg"
     else

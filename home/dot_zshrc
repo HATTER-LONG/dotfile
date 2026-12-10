@@ -19,6 +19,9 @@ zmodload zsh/complist
 autoload -Uz compinit
 compinit -i
 bindkey -v
+# Backspace can cross the point where Vi insert mode was entered.
+bindkey -M viins '^?' backward-delete-char
+bindkey -M viins '^H' backward-delete-char
 # Keep a short wait for Escape-prefixed terminal keys.
 KEYTIMEOUT=4
 # Leave 300 ms for a human-typed jk, independently of the terminal key timeout.

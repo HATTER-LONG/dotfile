@@ -21,6 +21,20 @@ if (!$env:NO_COLOR -and !$env:LS_COLORS -and (Get-Command vivid.exe -ErrorAction
 }
 
 function Invoke-Starship-PreCommand {
+    # PowerShell's table formatter already leaves a blank row after its output.
+    # Reuse that row for Starship's leading newline when the host exposes its buffer.
+    try {
+        $ui = $Host.UI.RawUI
+        $cursor = $ui.CursorPosition
+        if (!$global:TerminalRedrawingPrompt -and $cursor.X -eq 0 -and $cursor.Y -gt 0) {
+            $row = $cursor.Y - 1
+            $rect = [Management.Automation.Host.Rectangle]::new(0, $row, $ui.BufferSize.Width - 1, $row)
+            $cells = $ui.GetBufferContents($rect)
+            if ((-join $cells.Character).Trim(' ', [char]0).Length -eq 0) {
+                $ui.CursorPosition = [Management.Automation.Host.Coordinates]::new(0, $row)
+            }
+        }
+    } catch [Management.Automation.Host.HostException], [NotImplementedException], [NotSupportedException] { }
     if ($PWD.Provider.Name -eq 'FileSystem' -and $PWD.ProviderPath -ne $global:TerminalZoxideLastDirectory) {
         zoxide.exe add -- $PWD.ProviderPath
         $global:TerminalZoxideLastDirectory = $PWD.ProviderPath
@@ -51,7 +65,9 @@ Invoke-Expression (& zoxide.exe init powershell --hook none | Out-String)
 Set-PSReadLineOption -EditMode Vi -ViModeIndicator Script -ViModeChangeHandler {
     param($mode)
     [Console]::Write($(if ($mode -eq 'Command') { "`e[2 q" } else { "`e[6 q" }))
-    [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+    $global:TerminalRedrawingPrompt = $true
+    try { [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt() }
+    finally { $global:TerminalRedrawingPrompt = $false }
 }
 Set-PSReadLineKeyHandler -ViMode Insert -Key Tab -Function MenuComplete
 Set-PSReadLineKeyHandler -ViMode Insert -Chord Ctrl+r -Function ReverseSearchHistory

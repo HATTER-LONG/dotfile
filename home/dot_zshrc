@@ -6,6 +6,12 @@ fi
 
 [[ -r $HOME/.exports ]] && source "$HOME/.exports"
 
+# An SSH session can start without any locale. ZLE needs UTF-8 to measure the prompt.
+if [[ -z ${LC_ALL:-}${LC_CTYPE:-}${LANG:-} ]] &&
+   (export LC_CTYPE=C.UTF-8; [[ '❯' == ? ]]); then
+  export LC_CTYPE=C.UTF-8
+fi
+
 HISTFILE=${ZDOTDIR:-$HOME}/.zsh_history
 HISTSIZE=20000
 SAVEHIST=10000

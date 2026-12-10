@@ -1,4 +1,6 @@
 // Single row inspired by the zjstatus community showcase.
+pane_frames true
+pane_frame_style "full"
 show_startup_tips false
 show_setup_screen false
 show_release_notes false
@@ -42,7 +44,7 @@ layout {
                 mode_session "#[fg=#20242c,bg=#e5c890,bold] SESSION "
                 tab_normal "#[fg=#a5adce,bg=#303446] {index} {name} "
                 tab_active "#[fg=#20242c,bg=#8caaee,bold] {index} {name} "
-                hide_frame_for_single_pane "true"
+                hide_frame_for_single_pane "false"
             }
         }
     }

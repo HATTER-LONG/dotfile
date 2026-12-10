@@ -78,13 +78,42 @@ function ga   { git.exe add @args }
 function gd   { git.exe diff @args }
 function gco  { git.exe checkout @args }
 function glog { git.exe log --oneline --decorate --graph @args }
-function lz   { lazygit.exe @args }
+function lz {
+    if ($env:ZELLIJ -and !$args.Count) {
+        zellij.exe run --floating --name lazygit --close-on-exit --width '90%' --height '85%' --cwd (Get-Location -PSProvider FileSystem).ProviderPath -- lazygit.exe
+    } else { lazygit.exe @args }
+}
 if (Get-Command zellij.exe -ErrorAction SilentlyContinue) {
     function ze {
         $previousShell = $env:SHELL
         try {
             $env:SHELL = Join-Path $PSHOME 'pwsh.exe'
-            zellij.exe @args
+            $development = $args.Count -eq 1 -and $args[0] -eq 'dev'
+            if ($args.Count -and !$development) {
+                zellij.exe @args
+                return
+            }
+
+            $directory = Get-Location -PSProvider FileSystem
+            $tabName = [IO.DirectoryInfo]::new($directory.ProviderPath).Name
+            $layoutDir = Join-Path $PSScriptRoot 'zellij'
+            $layout = Get-Content -Raw -LiteralPath (Join-Path $layoutDir 'layout.kdl')
+            $tab = 'tab name=__TAB_NAME__ { pane; }'
+            if ($development) {
+                $tab = Get-Content -Raw -LiteralPath (Join-Path $layoutDir 'dev-tab.kdl')
+                $tabName += ' · dev'
+            }
+            $plugin = 'file:' + (Join-Path $layoutDir 'zjstatus-0.25.0.wasm').Replace('\','/')
+            $vimrc = (Join-Path $PSScriptRoot 'vimrc').Replace('\','/')
+            $layout = $layout.Replace('// INITIAL_TAB', $tab.TrimEnd()).
+                Replace('__STATUS_PLUGIN__', (ConvertTo-Json -Compress $plugin)).
+                Replace('__VIMRC__', (ConvertTo-Json -Compress $vimrc)).
+                Replace('__TAB_NAME__', (ConvertTo-Json -Compress $tabName))
+            if ($env:ZELLIJ) {
+                zellij.exe action new-tab --cwd $directory.ProviderPath --layout-string $layout
+            } else {
+                zellij.exe --layout-string $layout
+            }
         } finally { $env:SHELL = $previousShell }
     }
 }

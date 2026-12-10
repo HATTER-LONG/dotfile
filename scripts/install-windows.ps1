@@ -33,6 +33,19 @@ $packages = [ordered]@{
 
 if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'X86') { $packages.Remove('zellij') }
 
+$statusDir = Join-Path $dest 'zellij'
+$statusPlugin = Join-Path $statusDir 'zjstatus-0.25.0.wasm'
+$statusHash = '282ceab219e56e1908c9fac33907241fe6c3e1ef7d85faab3e5f438cef87b8fe'
+if ($packages.Contains('zellij')) {
+    foreach ($name in 'layout.kdl','dev-tab.kdl') {
+        $files["windows/zellij/$name"] = Join-Path $statusDir $name
+    }
+}
+
+function Test-StatusPlugin {
+    (Test-Path -LiteralPath $statusPlugin -PathType Leaf) -and (Get-FileHash -LiteralPath $statusPlugin).Hash -eq $statusHash
+}
+
 function Get-ToolPath($name) {
     (Get-Command "$name.exe" -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
 }
@@ -105,6 +118,7 @@ if ($Check) {
             $missing += $file.Value
         }
     }
+    if ($packages.Contains('zellij') -and !(Test-StatusPlugin)) { $missing += 'zjstatus' }
     if (!(Test-ProfileLoader)) { $missing += 'PowerShell profile loader' }
     if ($missing) { throw "Run install-windows.ps1 to install or update: $($missing -join ', ')" }
     'Tools and profile are ready.'
@@ -123,6 +137,18 @@ foreach ($package in $packages.GetEnumerator()) {
     }
     Update-ProcessPath
     if (!(Get-ToolPath $package.Key)) { throw "$($package.Value): WinGet exit $result, $($package.Key).exe not found on PATH." }
+}
+
+if ($packages.Contains('zellij') -and !(Test-StatusPlugin)) {
+    [void][IO.Directory]::CreateDirectory($statusDir)
+    $download = Join-Path $statusDir ([guid]::NewGuid().ToString() + '.tmp')
+    try {
+        Invoke-WebRequest 'https://github.com/dj95/zjstatus/releases/download/v0.25.0/zjstatus.wasm' -OutFile $download
+        if ((Get-FileHash -LiteralPath $download).Hash -ne $statusHash) { throw 'SHA256 mismatch for zjstatus.' }
+        [IO.File]::Move($download, $statusPlugin, $true)
+    } finally {
+        if (Test-Path -LiteralPath $download) { Remove-Item -LiteralPath $download }
+    }
 }
 
 foreach ($file in $files.GetEnumerator()) {

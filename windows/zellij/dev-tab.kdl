@@ -1,0 +1,6 @@
+tab name=__TAB_NAME__ split_direction="vertical" {
+    pane name="Vim" command="vim.exe" size="65%" focus=true {
+        args "-u" __VIMRC__ "."
+    }
+    pane name="PowerShell"
+}

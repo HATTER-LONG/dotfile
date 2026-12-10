@@ -1,0 +1,33 @@
+// Single row inspired by the zjstatus community showcase.
+show_startup_tips false
+show_setup_screen false
+show_release_notes false
+layout {
+    default_tab_template {
+        children
+        pane size=1 borderless=true {
+            plugin location=__STATUS_PLUGIN__ {
+                format_left "{mode} {tabs}"
+                format_center ""
+                format_right ""
+                format_space ""
+                mode_normal "#[fg=#20242c,bg=#a6d189,bold] NORMAL "
+                mode_locked "#[fg=#20242c,bg=#babbf1,bold] LOCKED "
+                mode_pane "#[fg=#20242c,bg=#e5c890,bold] PANE "
+                mode_tab "#[fg=#20242c,bg=#e5c890,bold] TAB "
+                mode_resize "#[fg=#20242c,bg=#e5c890,bold] SIZE "
+                mode_move "#[fg=#20242c,bg=#e5c890,bold] MOVE "
+                mode_scroll "#[fg=#20242c,bg=#e5c890,bold] SCROLL "
+                mode_search "#[fg=#20242c,bg=#e5c890,bold] FIND "
+                mode_enter_search "#[fg=#20242c,bg=#e5c890,bold] FIND "
+                mode_rename_tab "#[fg=#20242c,bg=#e5c890,bold] RENAME "
+                mode_rename_pane "#[fg=#20242c,bg=#e5c890,bold] RENAME "
+                mode_session "#[fg=#20242c,bg=#e5c890,bold] SESSION "
+                tab_normal "#[fg=#a5adce] {index} {name} "
+                tab_active "#[fg=#20242c,bg=#8caaee,bold] {index} {name} "
+                hide_frame_for_single_pane "true"
+            }
+        }
+    }
+    // INITIAL_TAB
+}

@@ -1,0 +1,5 @@
+{
+  "name": "dotfile-zed-settings",
+  "private": true,
+  "dependencies": { "jsonc-parser": "3.3.1" }
+}

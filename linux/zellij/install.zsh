@@ -18,7 +18,11 @@ fi
 verify() {
   [[ -f $1 ]] || return 1
   local digest
-  digest=$(sha256sum < "$1") || return 1
+  if (( $+commands[sha256sum] )); then
+    digest=$(sha256sum < "$1") || return 1
+  else
+    digest=$(shasum -a 256 < "$1") || return 1
+  fi
   [[ ${digest%% *} == "$2" ]]
 }
 install_file() {

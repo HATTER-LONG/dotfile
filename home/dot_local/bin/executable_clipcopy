@@ -2,6 +2,7 @@
 # Copy standard input to the desktop or the terminal at the other end of SSH.
 set -eu
 if [ -z "${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-}" ]; then
+    if [ "$(uname -s)" = Darwin ]; then exec /usr/bin/pbcopy; fi
     if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy >/dev/null; then
         exec wl-copy
     fi

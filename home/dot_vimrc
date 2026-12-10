@@ -74,7 +74,7 @@ let s:ssh = !empty($SSH_CONNECTION . $SSH_CLIENT . $SSH_TTY)
 let s:native_clipboard = has('gui_running')
       \ || (!empty($DISPLAY) && has('xterm_clipboard'))
       \ || (!empty($WAYLAND_DISPLAY) && has('wayland_clipboard'))
-if !s:ssh && has('win32') && has('clipboard')
+if !s:ssh && (has('win32') || has('macunix')) && has('clipboard')
   set clipboard=unnamed
 elseif !s:ssh && has('clipboard') && s:native_clipboard
   set clipboard=unnamedplus

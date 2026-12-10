@@ -4,6 +4,17 @@ if [[ -d $HOME/.local/bin ]]; then
   path=("$HOME/.local/bin" "${path[@]}")
 fi
 
+# GUI terminals may start a non-login shell without Homebrew on PATH.
+if [[ $OSTYPE == darwin* ]]; then
+  typeset -U path fpath
+  _brew_prefix=${HOMEBREW_PREFIX:-${commands[brew]:h:h}}
+  if [[ -z $_brew_prefix || ! -x $_brew_prefix/bin/brew ]]; then
+    if [[ -x /opt/homebrew/bin/brew ]]; then _brew_prefix=/opt/homebrew; else _brew_prefix=/usr/local; fi
+  fi
+  path=("$HOME/.local/bin" "$_brew_prefix/bin" "$_brew_prefix/sbin" "${path[@]}")
+  fpath=("$_brew_prefix/share/zsh/site-functions" "${fpath[@]}")
+fi
+
 [[ -r $HOME/.exports ]] && source "$HOME/.exports"
 
 # A forwarded UTF-8 locale may be missing on a minimal SSH server.
@@ -102,7 +113,7 @@ fi
 
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#bac8ff"
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
-for _plugin in /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+for _plugin in "${_brew_prefix:-/usr}/share/zsh-autosuggestions/zsh-autosuggestions.zsh" \
                /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
                /usr/share/zsh/plugins/zsh-autosuggestions/autosuggestions.zsh \
                /usr/share/zsh-autosuggestions/autosuggestions.zsh; do
@@ -179,7 +190,7 @@ if [[ -z ${NO_COLOR:-} && $TERM != dumb ]]; then
   ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#dc7974,bold'
   ZSH_HIGHLIGHT_STYLES[command]='fg=#dffff5,bold'
   ZSH_HIGHLIGHT_STYLES[path]='fg=green,underline'
-  for _plugin in /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+  for _plugin in "${_brew_prefix:-/usr}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" \
                  /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
                  /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh; do
     if [[ -r $_plugin ]]; then
@@ -190,4 +201,8 @@ if [[ -z ${NO_COLOR:-} && $TERM != dumb ]]; then
   unset _plugin
 fi
 
+unset _brew_prefix
 [[ -r $HOME/.aliases ]] && source "$HOME/.aliases"
+
+# Machine-specific development tools and environment.
+[[ ! -r ${XDG_CONFIG_HOME:-$HOME/.config}/terminal-dotfiles/local.zsh ]] || source "${XDG_CONFIG_HOME:-$HOME/.config}/terminal-dotfiles/local.zsh"

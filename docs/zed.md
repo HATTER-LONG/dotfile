@@ -1,6 +1,8 @@
-# Windows 上的 Zed
+# Zed 配置
 
-在仓库目录运行 `.\scripts\install-windows.ps1`。脚本会把 [Vim 键表](../windows/zed/keymap.json) 和[编辑器设置](../windows/zed/settings.json)同步到当前用户的 `%APPDATA%\Zed`。只同步 Zed 时运行 `.\windows\zed\install.ps1`，加 `-Check` 可检查是否一致。Zed 会自动重新加载配置。
+Windows 在仓库目录运行 `.\scripts\install-windows.ps1`。脚本会把 [Vim 键表](../windows/zed/keymap.json) 和[编辑器设置](../windows/zed/settings.json)同步到当前用户的 `%APPDATA%\Zed`。只同步 Zed 时运行 `.\windows\zed\install.ps1`，加 `-Check` 可检查是否一致。Zed 会自动重新加载配置。
+
+macOS 运行 `sh scripts/install-macos.sh --zed-only`。键表和编辑器设置与 Windows 共用，内置终端使用 Zsh。已有配置中的 SSH 连接、模型和本机专用设置按字段保留。替换前的原文件在安装器打印的备份目录。运行 `sh scripts/install-macos.sh --zed-only --check` 可核对。
 
 ## Vim 操作
 
@@ -18,4 +20,4 @@
 
 ## 改配置
 
-日常改仓库里的两个 JSON 文件，然后重新运行安装脚本。键表整份同步。设置按字段合并，SSH 连接、代理、模型和其他本机设置继续留在本机。替换已有文件时，原件保存在 `%APPDATA%\Zed\dotfile-backups\` 下以时间命名的目录中。配置一致时再次运行不会改文件。
+日常改仓库里的两个 JSON 文件，然后重新运行安装脚本。键表整份同步。设置按字段合并，SSH 连接、代理、模型和其他本机设置继续留在本机。Windows 替换已有文件时，原件保存在 `%APPDATA%\Zed\dotfile-backups\` 下以时间命名的目录中。配置一致时再次运行不会改文件。

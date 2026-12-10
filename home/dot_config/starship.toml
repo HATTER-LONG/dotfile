@@ -4,7 +4,7 @@ add_newline = false
 
 [env_var.path]
 variable = 'ZSH_PROMPT_PATH'
-format = '[$env_value](blue) '
+format = '[$env_value](fg:#82b9ed) '
 
 [git_branch]
 format = '[$branch](fg:#b3a5cf) '
@@ -12,7 +12,7 @@ truncation_length = 18
 truncation_symbol = '…'
 
 [git_status]
-format = '([$all_status$ahead_behind](magenta) )'
+format = '([$all_status$ahead_behind](fg:#b3a5cf) )'
 conflicted = '😭'
 stashed = '📦'
 deleted = '❌'
@@ -28,11 +28,11 @@ up_to_date = '🚀'
 [hostname]
 ssh_only = true
 ssh_symbol = '⇄'
-format = '[$ssh_symbol](bold yellow) '
+format = '[$ssh_symbol](bold fg:#f4ca88) '
 
 [cmd_duration]
 min_time = 2_000
-format = '[🛵 $duration](yellow) '
+format = '[🛵 $duration](fg:#f4ca88) '
 
 [time]
 disabled = false
@@ -40,6 +40,6 @@ time_format = '%T'
 format = '[$time](fg:#839187)'
 
 [character]
-success_symbol = '[❯](bold magenta)'
-error_symbol = '[❯](bold red)'
-vimcmd_symbol = '[❮](bold magenta)'
+success_symbol = '[❯](bold fg:#a6e3a1)'
+error_symbol = '[❯](bold fg:#f38ba8)'
+vimcmd_symbol = '[❮](bold fg:#f38ba8)'

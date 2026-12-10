@@ -22,7 +22,7 @@ check_command() {
 }
 
 if [ "$mode" = --check ]; then
-    for name in zsh eza vivid zoxide fzf rg starship; do
+    for name in zsh vim zellij eza vivid zoxide fzf rg starship; do
         check_command "$name" "$name"
     done
     check_command bat bat batcat
@@ -83,11 +83,14 @@ fi
 if [ "$manager" = apt ] && ! available zsh; then apt-get update; fi
 # The distro resolves dependencies and skips packages already installed.
 case "$manager" in
-    apt|dnf) fd_package=fd-find ;;
-    *) fd_package=fd ;;
+    apt) fd_package=fd-find; vim_package=vim ;;
+    dnf) fd_package=fd-find; vim_package=vim-enhanced ;;
+    *) fd_package=fd; vim_package=vim ;;
 esac
-set -- zsh
-for pkg in eza vivid zoxide bat "$fd_package" ripgrep fzf starship zsh-autosuggestions zsh-syntax-highlighting; do
+set -- zsh "$vim_package" ca-certificates
+if ! command -v curl >/dev/null && ! command -v wget >/dev/null; then set -- "$@" curl; fi
+if ! command -v tar >/dev/null; then set -- "$@" tar; fi
+for pkg in zellij eza vivid zoxide bat "$fd_package" ripgrep fzf starship zsh-autosuggestions zsh-syntax-highlighting; do
     if available "$pkg"; then
         set -- "$@" "$pkg"
     else

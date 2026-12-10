@@ -4,6 +4,14 @@ if [[ -d $HOME/.local/bin ]]; then
   path=("$HOME/.local/bin" "${path[@]}")
 fi
 
+if [[ -z ${EDITOR:-} ]]; then
+  if (( $+commands[nvim] )); then export EDITOR=nvim
+  elif (( $+commands[vim] )); then export EDITOR=vim
+  else export EDITOR=vi
+  fi
+fi
+export VISUAL=${VISUAL:-$EDITOR}
+
 HISTFILE=${ZDOTDIR:-$HOME}/.zsh_history
 HISTSIZE=20000
 SAVEHIST=10000
@@ -20,9 +28,18 @@ bindkey -M viins '^E' end-of-line
 alias ..='cd ..'
 alias ...='cd ../..'
 alias g='git'
+alias c='clear'
+if (( $+commands[nvim] )); then alias v=nvim; elif (( $+commands[vim] )); then alias v=vim; fi
+(( $+commands[zellij] )) && alias ze=zellij
+
+mkd() {
+  if (( $# != 1 )); then print -u2 'usage: mkd DIRECTORY'; return 2; fi
+  command mkdir -p -- "$1" && builtin cd -- "$1"
+}
+
 # Colour file listings and Zsh's completion menu with the same palette.
 if [[ -z ${NO_COLOR:-} && $TERM != dumb ]]; then
-  if (( $+commands[vivid] )) && _palette=$(vivid generate one-dark 2>/dev/null); then
+  if (( $+commands[vivid] )) && _palette=$(vivid generate "${ZSH_LS_THEME:-one-dark}" 2>/dev/null); then
     export LS_COLORS=$_palette
   elif [[ -z ${LS_COLORS:-} ]] && (( $+commands[dircolors] )); then
     eval "$(dircolors -b)"

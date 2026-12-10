@@ -1,0 +1,5 @@
+# Login shells should also find binaries installed without sudo.
+typeset -U path
+if [[ -d $HOME/.local/bin ]]; then
+  path=("$HOME/.local/bin" "${path[@]}")
+fi

@@ -1,0 +1,45 @@
+set nocompatible
+scriptencoding utf-8
+set encoding=utf-8
+filetype plugin indent on
+syntax enable
+set autoindent expandtab tabstop=4 shiftwidth=4
+set background=dark wrap backspace=indent,eol,start mouse=a
+set autoread number relativenumber scrolloff=4 cursorline
+
+if exists('+termguicolors') && $COLORTERM =~? 'truecolor\|24bit'
+  set termguicolors
+endif
+if has('persistent_undo')
+  let s:undo = expand('~/.vim/undodir')
+  if !isdirectory(s:undo)
+    call mkdir(s:undo, 'p', 0700)
+  endif
+  if filewritable(s:undo) == 2
+    let &undodir = s:undo . '//'
+    set undofile
+  endif
+endif
+
+augroup terminal_vim
+  autocmd!
+  autocmd CursorHold,CursorHoldI * checktime
+  autocmd BufEnter,FocusGained,InsertLeave,WinEnter * if &l:number && mode() !=# 'i' | setlocal relativenumber | endif
+  autocmd BufLeave,FocusLost,InsertEnter,WinLeave * if &l:number | setlocal norelativenumber | endif
+augroup END
+
+nnoremap H ^
+nnoremap L $
+xnoremap H ^
+xnoremap L $
+nnoremap gg ggzz
+nnoremap n nzz
+nnoremap N Nzz
+inoremap jk <Esc>
+inoremap <C-j> <Right>
+inoremap <C-k> <Left>
+xnoremap p "_dP
+nnoremap <C-s> :write<CR>
+inoremap <C-s> <Esc>:write<CR>
+nnoremap <C-h> <C-w>h
+nnoremap <C-l> <C-w>l

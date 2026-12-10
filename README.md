@@ -1,36 +1,41 @@
 # Zsh 终端配置
 
-PVE 上以 `layton` 登录，进入 `~/dotfile-work` 后运行 `zsh`。输入 `l` 看彩色长列表和 Git 状态，`la` 也会列出隐藏项。按 Tab 时，补全菜单沿用目录配色。图标使用 SSH 客户端的字体，支持 Nerd Font 的字体能显示全部图标。
+在 PVE 上用 `ssh -t layton@192.168.6.138 'cd ~/dotfile-work && exec zsh -l'` 可直接试用。普通 SSH 登录仍进 Bash。工作分支为 `terminal-progress`，旧版在 `~/dotfile` 的 `main`。
 
-## 首次安装
+## 安装
 
-1. **准备工作副本。** PVE 上使用 `~/dotfile-work` 的 `terminal-progress` 分支，`~/dotfile` 留作旧版对照。其他机器需要先取得包含该分支的工作副本。
-2. **安装系统包。** 在工作副本里先以普通账号运行 `sh scripts/install-zsh.sh --check`。有 sudo 权限时，经审阅后运行 `sudo sh scripts/install-zsh.sh --install`。这台 PVE 上的 layton 没有 sudo，由 root 安装软件。脚本要求 Zsh，把当前软件源里能找到的配套包一起安装，并逐项列出缺包。登录和启动 Zsh 时都不会触发安装。
-3. **部署个人配置。** 以普通用户按 [chezmoi 安装说明](https://www.chezmoi.io/install/) 安装 chezmoi。在仓库根目录先运行 `chezmoi --source "$PWD" diff`，检查差异后执行 `chezmoi --source "$PWD" apply`。PVE 已把 `sourceDir` 设成 `/home/layton/dotfile-work`，日常可省略 `--source`。仓库里的 `.chezmoiroot` 指向 `home/`。
-4. **试用。** 新开一个 `zsh`。这台 PVE 的登录 shell 是 Bash，输入 `exit` 可返回。Linux 安装脚本适配 APT、DNF、pacman、zypper 和 apk，目前在 Ubuntu 26.04 LXC 上实测。
+1. 在工作副本中运行 `sh scripts/install-zsh.sh --check`。管理员审阅后运行 `sh scripts/install-zsh.sh --install`。有 sudo 的账号可以用 sudo；PVE 上由 root 装系统包。脚本要求 Zsh 和 Vim，其他工具按已启用的软件源安装。支持 APT、DNF、pacman、zypper、apk 的分支，目前实测 Ubuntu 26.04 LXC。
+2. 切回普通用户，在同一个工作副本中运行 `sh scripts/setup-user.sh`。已有 chezmoi 和 Zellij 时直接复用；缺少时在 Linux x86-64 或 ARM64 上下载指定版本，校验 SHA-256 后装进 `~/.local/bin`。Zellij 使用默认设置。
+3. 用 `chezmoi diff` 检查将要写入的文件，再运行 `chezmoi apply`。若当前 shell 还找不到命令，可用 `~/.local/bin/chezmoi`。已有其他 chezmoi 源目录时使用 `chezmoi --source "$PWD" diff` 和 `chezmoi --source "$PWD" apply`。
+4. 运行 `zsh -l`，试 `l`、`preview`、`v README.md`。同一套脚本可以重跑。软件安装和下载只发生在安装步骤。
 
-## 更新配置和工具
+## 改动怎样生效
 
-| 想改什么 | 改哪个文件 | 怎么生效 |
+| 改什么 | 工作副本里的文件 | 生效步骤 |
 |---|---|---|
-| 别名、按键、目录颜色、工具初始化 | `home/dot_zshrc` | 普通用户执行 `chezmoi diff`、`chezmoi apply`，再开一个 Zsh |
-| 提示符的路径、Git 分支和状态 | `home/dot_config/starship.toml` | 同样用 chezmoi 应用 |
-| 新增一个要安装的软件 | `scripts/install-zsh.sh` 的安装清单和 `--check` 检查项 | 管理员重跑 `--install`，普通用户应用对应配置，再跑 `--check` |
+| 登录时的用户 PATH | `home/dot_zprofile` | `chezmoi diff` → `chezmoi apply` → 新开 `zsh -l` |
+| 交互按键、别名、目录和补全颜色 | `home/dot_zshrc` | 预览并应用，再开 Zsh |
+| Vim 键位、缩进、持久撤销 | `home/dot_vimrc` | 预览并应用，再开 Vim |
+| 提示符 | `home/dot_config/starship.toml` | 预览并应用 |
+| 工具包 | `scripts/install-zsh.sh` | 管理员重跑安装；普通用户部署对应配置，再执行 `--check` |
 
-在 PVE 上跑 `chezmoi source-path ~/.zshrc` 能找到配置源文件。改源文件、预览、应用，确认效果后在 `~/dotfile-work` 提交修改。已有终端要立即加载新配置，可在 Zsh 提示符下运行 `exec zsh`。发行版软件包的版本升级由系统包管理器处理。
+`chezmoi source-path ~/.zshrc` 可定位源文件。确认效果后在工作副本里提交。软件包本身用发行版包管理器升级；用户目录里由脚本下载的二进制只在缺失时安装。
 
-## 常用操作
+## 当前保留的操作
 
-| 操作 | 工具和效果 |
-|---|---|
-| `ls`、`l`、`la` | eza 排目录优先，按文件类型着色。长列表显示表头和 Git 状态。通过管道输出时自动关闭颜色和图标。缺少 eza 时使用系统 ls。 |
-| 目录和补全着色 | vivid 生成 One Dark 的 `LS_COLORS`，列表和 Zsh 补全共用。缺少 vivid 时使用已有环境或系统配色。 |
-| `cd ~/dotfile-work`，去过之后输入 `z dotfile-work` | zoxide 记录访问过的目录，`zi` 可交互选择 |
-| `bat README.md`、`preview` | bat 给文件内容着色；preview 用 fzf 选文件，右侧由 bat 预览。普通 `cat` 可用于原样输出。 |
-| `fd zsh`、`rg -n chezmoi README.md` | fd 按文件名找，ripgrep 按内容找。在 Debian 系辨认 `fdfind` 和 `batcat`。 |
-| `Ctrl+R`、`Ctrl+T` | fzf 搜历史、选文件。可用时由 fd 提供文件列表；没有 fzf 的按键脚本时，历史搜索回到 Zsh 内置功能。 |
-| `jk`、`Ctrl+E` | Zsh 原生 Vi 模式和 zsh-autosuggestions。插入模式下用 `jk` 回到普通模式；`Ctrl+E` 接受行尾建议，在行中跳到行尾。 |
-| 输入命令时着色 | zsh-syntax-highlighting 区分有效命令、未知命令等，最后加载。 |
-| 提示符、`g` | Starship 显示目录和 Git 状态，`g` 是 Git 的别名 |
+- **列文件。** `ls`、`l`、`la` 调用 eza。vivid 提供 One Dark 目录色，Tab 补全沿用同一套颜色；可用 `ZSH_LS_THEME` 切换。交给管道时自动关闭图标和颜色。没有 eza 时回到系统 ls。
+- **找文件和内容。** `fd` 找文件名，`rg` 找内容，`bat` 阅读文件，`preview` 用 fzf 选文件并在右侧预览。`Ctrl+R` 搜历史，`Ctrl+T` 选文件。Debian 系的 `fdfind`、`batcat` 可以直接用 `fd`、`bat` 调用。
+- **移动和编辑。** `z`、`zi` 跳到去过的目录，`mkd` 建目录并进入。Zsh 用原生 Vi 模式，`jk` 回到普通模式，`Ctrl+E` 接受行尾建议或跳到行尾。语法高亮插件最后加载。
+- **编辑器与会话。** `v` 优先打开已有的 nvim，否则打开 Vim。本版 Vim 配置由 `vim` 读取，保留 `jk`、`H/L`、`Ctrl+J/K`、保存、分屏导航、相对行号和持久撤销。`ze` 运行 Zellij。
 
-Oh My Zsh、独立 Vi 模式插件、后台 git-auto-fetch 和 Poetry 插件均未启用。
+## 字体
+
+客户端文件位于 `font/`。其中 ZedMono Nerd Font Mono 和 Symbols Nerd Font 来自 [Nerd Fonts 3.5.1](https://github.com/ryanoasis/nerd-fonts/releases/tag/v3.5.1)，霞鹜文楷等宽来自 [1.530](https://github.com/lxgw/LxgwWenKai/releases/tag/v1.530)，Fantasque Sans Mono 沿用原来的大行高版本，来自 [1.8.0](https://github.com/belluzj/fantasque-sans/releases/tag/v1.8.0)。授权文本在 `font/licenses/`。
+
+SSH 图标由客户端绘制。在 Windows 或 Mac 上可运行以下命令取常规字重，安装后在终端配置中选择该字体。普通颜色无需安装字体。
+
+```sh
+scp layton@192.168.6.138:/home/layton/dotfile-work/font/ZedMonoNerdFontMono-Regular.ttf .
+```
+
+旧版六个配置文件的其余选项见[旧配置待选](docs/旧配置待选.md)。

@@ -54,8 +54,13 @@ if &term =~# 'xterm\|screen\|tmux\|kitty\|alacritty\|foot\|wezterm'
 endif
 highlight LineNr ctermfg=Grey guifg=#5eacd3
 highlight CursorLineNr ctermfg=Yellow guifg=#ffcc00
-highlight CursorLine cterm=NONE ctermbg=DarkGrey guibg=#2e2e2e
-highlight Visual ctermbg=DarkBlue guibg=#44475a
+if &t_Co >= 256 || has('gui_running') || (exists('+termguicolors') && &termguicolors)
+  highlight CursorLine gui=NONE guibg=#1c1c1c cterm=NONE ctermbg=234
+  highlight Visual gui=NONE guifg=#d5e4d7 guibg=#38463e cterm=NONE ctermfg=151 ctermbg=238
+else
+  highlight CursorLine cterm=NONE ctermbg=NONE
+  highlight Visual cterm=NONE ctermfg=White ctermbg=DarkGrey
+endif
 
 " Keep SSH pastes in Vim's own registers; send explicit yanks to the client.
 let s:ssh = !empty($SSH_CONNECTION . $SSH_CLIENT . $SSH_TTY)

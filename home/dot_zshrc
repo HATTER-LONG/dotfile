@@ -114,6 +114,19 @@ if [[ ${ZSH_GIT_AUTO_FETCH:-0} == 1 ]]; then
   _dotfiles_autofetch
 fi
 
+# Reapply the cursor when ZLE takes the terminal back from a full-screen program.
+if [[ -t 0 && -t 1 && $TERM == (xterm*|screen*|tmux*|foot*|alacritty*|kitty*|wezterm*) ]]; then
+  _zsh_vi_cursor() {
+    case $KEYMAP in
+      vicmd|visual|viopp) print -rn -- $'\e[2 q' ;;
+      *)                  print -rn -- $'\e[6 q' ;;
+    esac
+  }
+  autoload -Uz add-zle-hook-widget
+  add-zle-hook-widget line-init _zsh_vi_cursor
+  add-zle-hook-widget keymap-select _zsh_vi_cursor
+fi
+
 # Load after all line-editor widgets and key bindings.
 if [[ -z ${NO_COLOR:-} && $TERM != dumb ]]; then
   typeset -A ZSH_HIGHLIGHT_STYLES

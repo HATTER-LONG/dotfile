@@ -52,6 +52,12 @@ if &term =~# 'xterm\|screen\|tmux\|kitty\|alacritty\|foot\|wezterm'
   let &t_EI = "\<Esc>[2 q"
   let &t_SI = "\<Esc>[6 q"
   let &t_SR = "\<Esc>[4 q"
+  " Enter the terminal with a block cursor, before Vim draws the first buffer.
+  if stridx(&t_ti, &t_EI) < 0
+    let &t_ti .= &t_EI
+  endif
+  " Bound Esc/keycode ambiguity separately from mapped sequences such as jk.
+  set ttimeout ttimeoutlen=50
 endif
 highlight LineNr ctermfg=Grey guifg=#5eacd3
 highlight CursorLineNr ctermfg=Yellow guifg=#ffcc00

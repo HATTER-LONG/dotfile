@@ -143,8 +143,8 @@ if (( $+commands[starship] )) && [[ $TERM != dumb ]]; then
     local -i width=$(( COLUMNS / 2 ))
     (( width > 48 )) && width=48
     # Reserve room for the branch, status and SSH icon in narrow terminals.
-    (( width > COLUMNS - 28 )) && width=$(( COLUMNS - 28 ))
-    (( width < 8 )) && width=8
+    (( width > COLUMNS - 34 )) && width=$(( COLUMNS - 34 ))
+    (( width < 6 )) && width=6
     local part='%3~'
     [[ ${(%):-%3~} == ${(%):-%~} ]] || part="…/$part"
     local fmt="%${width}<…<${part}%<<"
@@ -154,9 +154,9 @@ if (( $+commands[starship] )) && [[ $TERM != dumb ]]; then
   add-zsh-hook precmd _prompt_path
   eval "$(starship init zsh)"
 else
-  PROMPT='%3~'
-  [[ -n ${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-} ]] && PROMPT+=' ⇄'
-  PROMPT+=$'\n''%# '
+  PROMPT=''
+  [[ -n ${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-} ]] && PROMPT='⇄ '
+  PROMPT+='%3~'$'\n''%# '
 fi
 
 # Load after all line-editor widgets and key bindings.

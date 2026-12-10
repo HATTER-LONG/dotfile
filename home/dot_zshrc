@@ -6,10 +6,18 @@ fi
 
 [[ -r $HOME/.exports ]] && source "$HOME/.exports"
 
-# An SSH session can start without any locale. ZLE needs UTF-8 to measure the prompt.
-if [[ -z ${LC_ALL:-}${LC_CTYPE:-}${LANG:-} ]] &&
-   (export LC_CTYPE=C.UTF-8; [[ '❯' == ? ]]); then
-  export LC_CTYPE=C.UTF-8
+# A forwarded UTF-8 locale may be missing on a minimal SSH server.
+if [[ '❯' != ? ]]; then
+  _ctype=${LC_ALL:-${LC_CTYPE:-${LANG:-}}}
+  if [[ -z $_ctype || ${_ctype:l} == *utf(-|)8* ]] &&
+     (unset LC_ALL; export LC_CTYPE=C.UTF-8; [[ '❯' == ? ]]); then
+    if [[ -n ${LC_ALL:-} ]]; then
+      export LC_ALL=C.UTF-8
+    else
+      export LC_CTYPE=C.UTF-8
+    fi
+  fi
+  unset _ctype
 fi
 
 HISTFILE=${ZDOTDIR:-$HOME}/.zsh_history
@@ -27,9 +35,11 @@ zmodload zsh/complist
 autoload -Uz compinit
 compinit -i
 bindkey -v
-# Backspace can cross the point where Vi insert mode was entered.
+# In insert mode, deletion can reach text entered before the last mode switch.
 bindkey -M viins '^?' backward-delete-char
 bindkey -M viins '^H' backward-delete-char
+bindkey -M viins '^W' backward-kill-word
+bindkey -M viins '^U' backward-kill-line
 # Keep a short wait for Escape-prefixed terminal keys.
 KEYTIMEOUT=4
 # Leave 300 ms for a human-typed jk, independently of the terminal key timeout.
@@ -129,7 +139,7 @@ if [[ -t 0 && -t 1 && $TERM == (xterm*|screen*|tmux*|foot*|alacritty*|kitty*|wez
   add-zle-hook-widget keymap-select _zsh_vi_cursor
 fi
 
-if (( $+commands[starship] )) && [[ $TERM != dumb ]]; then
+if (( $+commands[starship] )) && [[ $TERM != dumb && '❯' == ? ]]; then
   # Zsh truncates by display columns, including wide characters in a directory name.
   _prompt_path() {
     local -i width=$(( COLUMNS / 2 ))
@@ -147,7 +157,9 @@ if (( $+commands[starship] )) && [[ $TERM != dumb ]]; then
   eval "$(starship init zsh)"
 else
   PROMPT=''
-  [[ -n ${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-} ]] && PROMPT='⇄ '
+  if [[ -n ${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-} ]]; then
+    if [[ '❯' == ? ]]; then PROMPT='⇄ '; else PROMPT='SSH '; fi
+  fi
   PROMPT+='%3~'$'\n''%# '
 fi
 

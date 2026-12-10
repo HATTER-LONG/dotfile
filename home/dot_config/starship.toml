@@ -37,7 +37,6 @@ format = '[🛵 $duration](fg:#f4ca88) '
 [time]
 disabled = false
 time_format = '%T'
-utc_time_offset = '+8'
 format = '[$time](fg:#839187)'
 
 [character]

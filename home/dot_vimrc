@@ -7,7 +7,8 @@ set autoindent expandtab tabstop=4 shiftwidth=4
 set background=dark wrap backspace=indent,eol,start mouse=a
 set autoread number relativenumber scrolloff=4 cursorline
 
-if exists('+termguicolors') && $COLORTERM =~? 'truecolor\|24bit'
+if exists('+termguicolors')
+      \ && ($COLORTERM =~? 'truecolor\|24bit' || (&term ==# 'win32' && has('vcon')))
   set termguicolors
 endif
 if has('persistent_undo')

@@ -2,7 +2,10 @@
 if &term !=# 'win32' || !has('vcon') || has('gui_running')
   finish
 endif
-if !&termguicolors && str2nr(&t_Co) < 256
+" In Win32 indexed-color mode, CursorLine can render default text black on black.
+if exists('+termguicolors')
+  set termguicolors
+elseif str2nr(&t_Co) < 256
   set t_Co=256
 endif
 let &t_SI = "\e[6 q"

@@ -10,6 +10,20 @@
     }
   },
 
+  // 常用编辑键在 Normal、Insert、Visual 共用，终端与补全菜单沿用各自的按键。
+  {
+    "context": "Editor && mode == full && (vim_mode == normal || vim_mode == insert || vim_mode == visual) && !menu",
+    "bindings": {
+      "ctrl-a": "editor::SelectAll",
+      "ctrl-s": "workspace::Save",
+      "ctrl-c": "editor::Copy",
+      "ctrl-x": "editor::Cut",
+      "ctrl-v": "editor::Paste",
+      "ctrl-f": "buffer_search::Deploy",
+      "ctrl-y": "editor::Undo"
+    }
+  },
+
   // 编辑分屏、标签和项目命令只在普通模式接管按键。
   {
     "context": "Editor && mode == full && vim_mode == normal && !menu",
@@ -33,6 +47,13 @@
       "space o": "outline::Toggle",
       "space a s": "project_symbols::Toggle",
       "space x x": "diagnostics::Deploy",
+      "ctrl-o": "pane::GoBack",
+      "g d": "editor::GoToDefinition",
+      "g ]": "editor::GoToDiagnostic",
+      "g [": "editor::GoToPreviousDiagnostic",
+      "] h": "editor::GoToHunk",
+      "[ h": "editor::GoToPreviousHunk",
+      "space d f": "git::Diff",
       "g shift-d": "editor::GoToDefinitionSplit",
       "g h": "editor::GoToImplementation",
       "g shift-h": "editor::GoToImplementationSplit",
@@ -58,11 +79,10 @@
   {
     "context": "Editor && mode == full && vim_mode == visual && !menu",
     "bindings": {
+      "ctrl-o": "workspace::Open",
       "q": "vim::SwitchToNormalMode",
       "ctrl-q": "vim::SwitchToNormalMode",
-      "p": ["vim::Paste", { "preserve_clipboard": true }],
-      "ctrl-c": "editor::Copy",
-      "ctrl-x": "editor::Cut"
+      "p": ["vim::Paste", { "preserve_clipboard": true }]
     }
   },
 
@@ -74,20 +94,14 @@
     }
   },
 
-  // 补全菜单使用自己的按键。普通模式的 Ctrl+V、Ctrl+O、Ctrl+A、Ctrl+X 留给 Vim。
+  // 插入模式下在当前行移动光标，Ctrl+O 打开文件。
   {
     "context": "Editor && mode == full && vim_mode == insert && !menu",
     "bindings": {
       "ctrl-q": "vim::NormalBefore",
       "ctrl-j": "editor::MoveRight",
       "ctrl-k": "editor::MoveLeft",
-      "ctrl-c": "editor::Copy",
-      "ctrl-x": "editor::Cut",
-      "ctrl-v": "editor::Paste",
-      "ctrl-y": "editor::Undo",
-      "ctrl-f": "buffer_search::Deploy",
-      "ctrl-o": "workspace::Open",
-      "ctrl-a": "editor::SelectAll"
+      "ctrl-o": "workspace::Open"
     }
   },
 

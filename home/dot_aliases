@@ -16,6 +16,26 @@ else
   alias la='ls -lA'
 fi
 
+# SSH can lose the remote Zellij client's terminal cleanup on disconnect.
+if [[ -n ${ZELLIJ:-} ]]; then
+  _dotfiles_zellij_ssh() {
+    local ssh_term=$TERM rc=0
+    # Most servers already have this terminfo entry.
+    [[ $ssh_term == xterm-kitty ]] && ssh_term=xterm-256color
+    TERM=$ssh_term command ssh "$@" || rc=$?
+
+    if (( rc == 255 )) && [[ -t 0 && -t 1 ]]; then
+      # Zellij 0.46 nested-session Bye (protobuf 2a 00) stops guest input and pings.
+      printf '\eP26661nKgA=\e\\'
+      # Pop the kitty keyboard mode, disable focus events and leave the alternate screen.
+      printf '\e[<1u\e[?1004l\e[?1049l'
+    fi
+    return "$rc"
+  }
+  alias ssh=_dotfiles_zellij_ssh
+  if (( $+functions[compdef] )); then compdef _dotfiles_zellij_ssh=ssh; fi
+fi
+
 if (( ! $+commands[fd] && $+commands[fdfind] )); then alias fd=fdfind; fi
 if (( ! $+commands[bat] && $+commands[batcat] )); then alias bat=batcat; fi
 

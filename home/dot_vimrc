@@ -61,6 +61,8 @@ if &term =~# 'xterm\|screen\|tmux\|kitty\|alacritty\|foot\|wezterm'
 endif
 highlight LineNr ctermfg=Grey guifg=#5eacd3
 highlight CursorLineNr ctermfg=Yellow guifg=#ffcc00
+" Reverse the colors so CursorLine cannot cover the yellow TODO marker.
+highlight Todo cterm=reverse ctermfg=Yellow ctermbg=Black gui=reverse guifg=#ffdf5d guibg=#14191e
 if &t_Co >= 256 || has('gui_running') || (exists('+termguicolors') && &termguicolors)
   highlight CursorLine gui=NONE guibg=#1c1c1c cterm=NONE ctermbg=234
   highlight Visual gui=NONE guifg=#d5e4d7 guibg=#38463e cterm=NONE ctermfg=151 ctermbg=238
